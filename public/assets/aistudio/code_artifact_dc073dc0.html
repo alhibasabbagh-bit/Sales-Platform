@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الراوي للتسويق والحلول الرقمية | بوابة المشاريع والمسوقين</title>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Smooth Modal Animations */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-indigo-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchMainView('showcase')">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 flex items-center justify-center text-white shadow-lg shadow-indigo-600/25">
+                        <i class="fa-solid fa-layer-group text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">
+                            الراوي
+                        </span>
+                        <span class="block text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-1">
+                            للتسويق والحلول الرقمية
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Navigation Links (Desktop) -->
+                <nav id="public-nav-links" class="hidden md:flex items-center gap-8">
+                    <a href="#projects-section" onclick="switchMainView('showcase')" class="text-sm font-bold text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 transition-colors">
+                        المشاريع والحلول
+                    </a>
+                    <a href="#why-us-section" onclick="switchMainView('showcase')" class="text-sm font-bold text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 transition-colors">
+                        لماذا نحن؟
+                    </a>
+                    <a href="#contact-section" onclick="switchMainView('showcase')" class="text-sm font-bold text-slate-600 hover:text-indigo-600 dark:text-slate-300 dark:hover:text-indigo-400 transition-colors">
+                        تواصل معنا
+                    </a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Dark/Light Theme Toggle -->
+                    <button id="theme-toggle" aria-label="تبديل المظهر" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+                        <i id="theme-icon" class="fa-solid fa-moon text-base"></i>
+                    </button>
+
+                    <!-- Marketer Portal Button -->
+                    <button id="portal-nav-btn" onclick="handlePortalNavClick()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95">
+                        <i id="portal-btn-icon" class="fa-solid fa-lock text-amber-400 dark:text-amber-300"></i>
+                        <span id="portal-btn-text">بوابة المسوقين</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: PUBLIC SHOWCASE (واجهة العرض للزبائن والمسوقين)               -->
+    <!-- ===================================================================== -->
+    <main id="showcase-view" class="block">
+        
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden pt-12 pb-16 sm:pt-20 sm:pb-24">
+            <!-- Decorative Background Blobs -->
+            <div class="absolute top-0 right-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-bold mb-6">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    منصة العرض التفاعلي للحلول البرمجية والتسويقية
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-tight max-w-4xl mx-auto">
+                    حلول رقمية متكاملة لنمو أعمالك <span class="text-transparent bg-clip-text bg-gradient-to-l from-indigo-600 to-emerald-500">ومضاعفة مبيعاتك</span>
+                </h1>
+
+                <p class="mt-6 text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                    استكشف أنظمتنا الذكية المصممة بأعلى معايير الجودة. جرّب النسخ الحية (Live Demo) لكل مشروع، وتعرّف على الميزات والباقات السعرية بكل شفافية ووضوح.
+                </p>
+
+                <!-- Quick Filter Pills -->
+                <div id="projects-section" class="mt-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pt-4">
+                    <button onclick="filterProjects('all')" data-filter="all" class="filter-pill active px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/20">
+                        الكل (3 مشاريع)
+                    </button>
+                    <button onclick="filterProjects('ecommerce')" data-filter="ecommerce" class="filter-pill px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">
+                        <i class="fa-solid fa-bag-shopping ml-1.5 text-indigo-500"></i>
+                        المتاجر الإلكترونية
+                    </button>
+                    <button onclick="filterProjects('lms')" data-filter="lms" class="filter-pill px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">
+                        <i class="fa-solid fa-graduation-cap ml-1.5 text-emerald-500"></i>
+                        المنصة التدريبية
+                    </button>
+                    <button onclick="filterProjects('tabello')" data-filter="tabello" class="filter-pill px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700">
+                        <i class="fa-solid fa-utensils ml-1.5 text-amber-500"></i>
+                        تابيلو - المنيو الذكي
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Showcase Grid -->
+        <section class="pb-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="projects-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Project cards will be dynamically rendered here by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Us Section -->
+        <section id="why-us-section" class="py-16 bg-white dark:bg-slate-900 border-y border-slate-200/80 dark:border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">لماذا تختار حلول الراوي الرقمية؟</h2>
+                    <p class="mt-3 text-slate-600 dark:text-slate-400 text-sm sm:text-base">نجمع بين الخبرة البرمجية والفهم العميق لاحتياجات السوق المحلي والعربي</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">سرعة فائقة وتجربة مستخدم سلسة</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">أنظمة مصممة لتعمل بكفاءة عالية على الهواتف الذكية والأجهزة اللوحية، مما يضمن عدم خسارة أي عميل.</p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-sliders"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">لوحات تحكم عربية سهلة الإدارة</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">تحكم كامل بمنتجاتك، دوراتك، أو قائمة طعامك بضغطة زر وبدون الحاجة لأي خبرة برمجية مسبقة.</p>
+                    </div>
+
+                    <div class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">دعم فني وتدريب مستمر</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">نرافقك من لحظة إطلاق المشروع وحتى تدريب فريق عملك بالكامل لضمان تحقيق أفضل النتائج.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact / CTA Footer Section -->
+        <footer id="contact-section" class="bg-slate-900 text-slate-300 py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <span class="text-xl font-extrabold text-white">الراوي للتسويق والحلول الرقمية</span>
+                    </div>
+                    <p class="mt-2 text-sm text-slate-400">شريكك التقني لبناء وتطوير المشاريع الرقمية الحديثة.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="openWhatsAppGeneral()" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold flex items-center gap-2 transition-all shadow-lg shadow-emerald-600/20">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        تواصل معنا عبر واتساب
+                    </button>
+                    <button onclick="handlePortalNavClick()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold flex items-center gap-2 border border-slate-700 transition-all">
+                        <i class="fa-solid fa-user-tie text-amber-400"></i>
+                        دخول المسوقين
+                    </button>
+                </div>
+            </div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-8 border-t border-slate-800 text-center text-xs text-slate-500">
+                جميع الحقوق محفوظة &copy; 2026 الراوي للتسويق والحلول الرقمية
+            </div>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: MARKETER PORTAL (بوابة المسوقين الخاصة)                       -->
+    <!-- ===================================================================== -->
+    <section id="portal-view" class="hidden min-h-screen pb-20 pt-8 bg-slate-100/70 dark:bg-slate-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Portal Top Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm mb-8">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
+                            حساب مسوق معتمد
+                        </span>
+                        <span class="text-xs text-slate-400">• لوحة العمولات والمبيعات</span>
+                    </div>
+                    <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1.5">أهلاً بك في بوابة المسوقين</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">تابع نسب عمولاتك، احسب أرباحك المتوقعة، وسجّل بيانات عملائك المهتمين.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="toggleAdminEditModal()" class="px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors">
+                        <i class="fa-solid fa-sliders"></i>
+                        تعديل الأسعار والعمولات (للمالك)
+                    </button>
+                    <button onclick="switchMainView('showcase')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors">
+                        <i class="fa-solid fa-eye"></i>
+                        العودة لواجهة عرض المشاريع
+                    </button>
+                    <button onclick="logoutPortal()" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-red-100 dark:bg-slate-800 dark:hover:bg-red-950/60 text-slate-700 hover:text-red-600 dark:text-slate-300 dark:hover:text-red-400 text-xs sm:text-sm font-bold transition-colors" title="تسجيل خروج">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Layout: Commission Table & Profit Calculator -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                
+                <!-- Commission Table (2 Columns wide on Desktop) -->
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-coins text-amber-500"></i>
+                                جدول الأسعار ونسب العمولات
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">العمولات المعتمدة لكل باقة عند إتمام البيع وتحصيل الدفعة</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 text-xs font-bold border-b border-slate-200 dark:border-slate-800">
+                                    <th class="py-3.5 px-4">المشروع</th>
+                                    <th class="py-3.5 px-4">الباقة</th>
+                                    <th class="py-3.5 px-4">سعر البيع للزبون</th>
+                                    <th class="py-3.5 px-4">نسبة العمولة</th>
+                                    <th class="py-3.5 px-4 text-emerald-600 dark:text-emerald-400">صافي ربحك</th>
+                                </tr>
+                            </thead>
+                            <tbody id="commission-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                                <!-- Rows rendered dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Interactive Profit Calculator (1 Column wide) -->
+                <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-900 text-white rounded-2xl p-6 shadow-lg border border-indigo-500/30 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-extrabold flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-emerald-400"></i>
+                                حاسبة الأرباح المتوقعة
+                            </h2>
+                            <button onclick="resetCalculator()" class="text-xs text-indigo-300 hover:text-white underline">تصفير</button>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-6">حرّك المؤشرات لتحديد عدد المبيعات الشهرية المتوقعة وشاهد صافي عمولتك:</p>
+
+                        <div id="calculator-inputs" class="space-y-5">
+                            <!-- Sliders rendered dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-white/15">
+                        <div class="flex items-center justify-between text-xs text-slate-300 mb-1">
+                            <span>إجمالي المبيعات المحققة:</span>
+                            <span id="calc-total-sales" class="font-bold text-white">0 دينار</span>
+                        </div>
+                        <div class="flex items-center justify-between items-baseline mt-2">
+                            <span class="text-sm font-bold text-emerald-300">صافي عمولتك المستحقة:</span>
+                            <div class="text-left">
+                                <span id="calc-total-commission" class="text-3xl font-black text-emerald-400">0</span>
+                                <span class="text-xs font-bold text-emerald-300 mr-1">دينار</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lead Registration & My Leads Tracker -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Register New Lead Form -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+                    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mb-1">
+                        <i class="fa-solid fa-user-plus text-indigo-600 dark:text-indigo-400"></i>
+                        تسجيل عميل جديد (حفظ الحقوق)
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">سجّل بيانات الزبون المهتم لضمان حفظ عمولتك عند تواصله معنا.</p>
+
+                    <form id="lead-form" onsubmit="handleLeadSubmit(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">اسم العميل أو النشاط التجاري *</label>
+                            <input type="text" id="lead-name" required placeholder="مثال: مطعم الشام / أحمد محمد" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">رقم الهاتف / واتساب *</label>
+                            <input type="tel" id="lead-phone" required placeholder="079XXXXXXX" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-right focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">المشروع المهتم به *</label>
+                            <select id="lead-project" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="المتاجر الإلكترونية">المتاجر الإلكترونية المتكاملة</option>
+                                <option value="المنصة التدريبية (LMS)">المنصة التدريبية المتكاملة (LMS)</option>
+                                <option value="تابيلو - المنيو الذكي">تابيلو (Tabello) - المنيو الذكي</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">ملاحظات إضافية</label>
+                            <textarea id="lead-notes" rows="2" placeholder="مثال: مهتم بمتجر ملابس ويريد عرض سعر..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md shadow-indigo-600/20 transition-all active:scale-[0.99]">
+                            <i class="fa-solid fa-floppy-disk ml-1.5"></i>
+                            حفظ العميل في قائمتي
+                        </button>
+                    </form>
+                </div>
+
+                <!-- My Registered Leads List -->
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-address-book text-emerald-500"></i>
+                                عملائي المسجلين
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">سجل العملاء الذين قمت بإضافتهم ومتابعة حالتهم</p>
+                        </div>
+                        <span id="leads-count-badge" class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300">
+                            0 عملاء
+                        </span>
+                    </div>
+
+                    <div id="leads-list-container" class="flex-1 space-y-3 overflow-y-auto max-h-[380px]">
+                        <!-- Leads rendered here by JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: PROJECT DETAILS, DEMOS & PRICING MODAL                       -->
+    <!-- ===================================================================== -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm overflow-y-auto">
+        <div class="modal-animate relative w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto">
+            
+            <!-- Modal Header -->
+            <div id="modal-header-banner" class="relative p-6 sm:p-8 bg-gradient-to-l from-indigo-900 to-slate-900 text-white">
+                <button onclick="closeProjectModal()" class="absolute top-5 left-5 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <span id="modal-badge" class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold mb-3">
+                    تصنيف المشروع
+                </span>
+                <h2 id="modal-title" class="text-2xl sm:text-3xl font-black">عنوان المشروع</h2>
+                <p id="modal-subtitle" class="mt-2 text-sm text-slate-200 max-w-2xl">وصف مختصر للمشروع</p>
+            </div>
+
+            <!-- Modal Navigation Tabs -->
+            <div class="flex border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 px-4 sm:px-8 overflow-x-auto">
+                <button onclick="switchModalTab('overview')" id="tab-btn-overview" class="modal-tab-btn py-4 px-4 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-circle-info ml-1.5"></i>
+                    نظرة عامة والمميزات
+                </button>
+                <button onclick="switchModalTab('demos')" id="tab-btn-demos" class="modal-tab-btn py-4 px-4 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-desktop ml-1.5"></i>
+                    التجربة الحية (Live Demo)
+                </button>
+                <button onclick="switchModalTab('pricing')" id="tab-btn-pricing" class="modal-tab-btn py-4 px-4 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition-colors">
+                    <i class="fa-solid fa-tags ml-1.5"></i>
+                    باقات الأسعار
+                </button>
+            </div>
+
+            <!-- Modal Body Content -->
+            <div class="p-6 sm:p-8 max-h-[65vh] overflow-y-auto">
+                
+                <!-- Tab 1: Overview & Features -->
+                <div id="tab-content-overview" class="modal-tab-content space-y-6">
+                    <div class="p-5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+                        <h3 class="text-base font-extrabold text-indigo-900 dark:text-indigo-300 mb-2">لماذا يحتاج عميلك لهذا النظام؟</h3>
+                        <p id="modal-problem-solution" class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-4">أبرز المميزات والخصائص التقنية:</h3>
+                        <div id="modal-features-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- Features injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Live Demos -->
+                <div id="tab-content-demos" class="modal-tab-content hidden space-y-4">
+                    <div class="flex items-center justify-between bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 p-4 rounded-2xl mb-4">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-lightbulb text-amber-500 text-xl"></i>
+                            <p class="text-xs sm:text-sm text-amber-900 dark:text-amber-200 font-medium">
+                                نصيحة للمسوق: يمكنك فتح الديمو مباشرة أمام الزبون أو نسخ الرابط وإرساله له عبر واتساب لتجربته على هاتفه.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="modal-demos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Demo cards injected here -->
+                    </div>
+                </div>
+
+                <!-- Tab 3: Pricing Packages -->
+                <div id="tab-content-pricing" class="modal-tab-content hidden">
+                    <div id="modal-pricing-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Pricing cards injected here -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-500 dark:text-slate-400">الأسعار قابلة للتخصيص حسب الطلبات الإضافية</span>
+                <button onclick="closeProjectModal()" class="px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-white text-xs font-bold transition-colors">
+                    إغلاق النافذة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: PIN LOGIN MODAL FOR MARKETER PORTAL                          -->
+    <!-- ===================================================================== -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="modal-animate w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-2xl text-center relative">
+            <button onclick="closePinModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">دخول بوابة المسوقين</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">أدخل رمز الدخول الخاص بالمسوقين لعرض العمولات وتسجيل العملاء</p>
+
+            <form onsubmit="verifyPin(event)" class="mt-6">
+                <input type="password" id="pin-input" maxlength="6" placeholder="••••" class="w-48 text-center tracking-[0.5em] text-2xl font-black py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-indigo-600 outline-none mx-auto block">
+                
+                <p id="pin-error" class="hidden text-xs font-bold text-red-500 mt-2">رمز الدخول غير صحيح، حاول مرة أخرى.</p>
+
+                <div class="mt-3 inline-block px-3 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200/60 dark:border-amber-800/50 text-xs text-amber-700 dark:text-amber-300">
+                    رمز الدخول التجريبي: <strong class="font-mono">1234</strong>
+                </div>
+
+                <button type="submit" class="mt-6 w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all">
+                    تأكيد الدخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: LIVE DEMO SIMULATOR PREVIEW MODAL                            -->
+    <!-- ===================================================================== -->
+    <div id="demo-preview-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
+        <div class="modal-animate w-full max-w-4xl bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700 shadow-2xl">
+            <!-- Browser Bar -->
+            <div class="bg-slate-100 dark:bg-slate-800 px-4 py-3 flex items-center justify-between border-b border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-red-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                </div>
+                <div id="demo-browser-url" class="px-4 py-1 rounded-lg bg-white dark:bg-slate-900 text-xs text-slate-500 dark:text-slate-400 font-mono truncate max-w-xs sm:max-w-md border border-slate-200 dark:border-slate-700">
+                    https://demo.alrawi-solutions.com
+                </div>
+                <button onclick="closeDemoPreview()" class="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-red-500 hover:text-white transition-colors">
+                    إغلاق المعاينة
+                </button>
+            </div>
+
+            <!-- Simulated Demo Content -->
+            <div class="p-8 text-center space-y-5 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900 dark:to-slate-950">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl mx-auto">
+                    <i class="fa-solid fa-laptop-code"></i>
+                </div>
+                <h3 id="demo-preview-title" class="text-2xl font-extrabold text-slate-900 dark:text-white">معاينة النموذج التجريبي</h3>
+                <p id="demo-preview-desc" class="text-sm text-slate-600 dark:text-slate-300 max-w-lg mx-auto leading-relaxed">
+                    هذا الإطار مخصص لعرض الرابط الحي للمشروع. بمجرد تزويدنا بروابط الديمو الفعلية الخاصة بك، سيفتح هنا مباشرة أو في نافذة مستقلة.
+                </p>
+                <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/80 max-w-md mx-auto text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-slate-700">
+                    <i class="fa-solid fa-link ml-1 text-indigo-500"></i>
+                    حالة الرابط: <strong>جاهز للربط برابط مشروعك المباشر (Netlify / Firebase)</strong>
+                </div>
+                <div class="pt-2 flex justify-center gap-3">
+                    <button onclick="copyCurrentDemoUrl()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-copy"></i>
+                        نسخ رابط الديمو لإرساله للزبون
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: QUICK OWNER CONFIG MODAL (تعديل الأسعار والعمولات مؤقتاً)    -->
+    <!-- ===================================================================== -->
+    <div id="admin-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+        <div class="modal-animate w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl my-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">تعديل الأسعار ونسب العمولات (معاينة سريعة)</h3>
+                    <p class="text-xs text-slate-500">أي تعديل هنا سينعكس فوراً في جدول العمولات وحاسبة الأرباح وبطاقات الأسعار.</p>
+                </div>
+                <button onclick="toggleAdminEditModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="admin-config-list" class="py-4 space-y-4 max-h-[60vh] overflow-y-auto">
+                <!-- Inputs injected dynamically -->
+            </div>
+
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+                <button onclick="toggleAdminEditModal()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+                    حفظ وتطبيق التعديلات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        // 1. Core Application Data (Projects, Sub-demos, Packages, Commissions)
+        // You can easily update these URLs, prices, and commissions anytime!
+        let projectsData = [
+            {
+                id: 'ecommerce',
+                title: 'المتاجر الإلكترونية المتكاملة',
+                badge: 'الأكثر طلباً',
+                badgeColor: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/30',
+                icon: 'fa-bag-shopping',
+                gradient: 'from-indigo-600 to-blue-700',
+                shortDesc: 'تصميم وتطوير متاجر إلكترونية احترافية سريعة ومتجاوبة مع لوحة تحكم كاملة لإدارة المنتجات والطلبات، مخصصة لمختلف القطاعات (ملابس، موبايلات، إكسسوارات).',
+                problemSolution: 'الكثير من أصحاب المتاجر يخسرون زبائنهم بسبب بطء الموقع أو صعوبة إتمام الطلب عبر الرسائل. نوفر لهم متجراً إلكترونياً متكاملاً بسلة مشتريات ذكية وإدارة مخزون وتقارير مبيعات لحظية ترفع نسبة إتمام الشراء.',
+                features: [
+                    'تصميم عصري متجاوب 100% مع الهواتف الذكية',
+                    'لوحة تحكم عربية سهلة لإضافة المنتجات والخصومات',
+                    'نظام سلة مشتريات وطلب سريع بدون تعقيد',
+                    'إدارة حالات الطلبات (جديد، قيد التجهيز، تم التوصيل)',
+                    'ربط مباشر مع واتساب وبوابات الدفع الإلكتروني',
+                    'تهيئة كاملة لمحركات البحث (SEO) لزيادة الزوار'
+                ],
+                demos: [
+                    {
+                        title: 'نموذج متجر ملابس وأزياء',
+                        desc: 'تصميم أنيق مع خيارات المقاسات والألوان وعرض الصور بجودة عالية.',
+                        url: 'https://demo-fashion.alrawi-solutions.com',
+                        icon: 'fa-shirt'
+                    },
+                    {
+                        title: 'نموذج متجر موبايلات وإلكترونيات',
+                        desc: 'عرض المواصفات التقنية، المقارنات، والعروض الخاصة للأجهزة.',
+                        url: 'https://demo-mobiles.alrawi-solutions.com',
+                        icon: 'fa-mobile-screen-button'
+                    },
+                    {
+                        title: 'نموذج متجر إكسسوارات وهدايا',
+                        desc: 'واجهة جذابة مخصصة للمنتجات الفاخرة والهدايا مع تغليف مخصص.',
+                        url: 'https://demo-accessories.alrawi-solutions.com',
+                        icon: 'fa-gem'
+                    }
+                ],
+                packages: [
+                    {
+                        id: 'ecom-basic',
+                        name: 'الباقة الأساسية (انطلاقة)',
+                        price: 250,
+                        billing: 'تدفع لمرة واحدة',
+                        commissionRate: 20, // 20%
+                        popular: false,
+                        perks: [
+                            'تصميم متجر متكامل متجاوب مع الجوال',
+                            'إضافة حتى 50 منتج مجاناً عند التأسيس',
+                            'لوحة تحكم لإدارة الطلبات والمخزون',
+                            'ربط مع واتساب وحسابات التواصل',
+                            'دعم فني مجاني لمدة شهر'
+                        ]
+                    },
+                    {
+                        id: 'ecom-pro',
+                        name: 'الباقة المتقدمة (الاحترافية)',
+                        price: 450,
+                        billing: 'تدفع لمرة واحدة',
+                        commissionRate: 20, // 20%
+                        popular: true,
+                        perks: [
+                            'كل ميزات الباقة الأساسية + عدد منتجات غير محدود',
+                            'ربط بوابات الدفع الإلكتروني وشركات التوصيل',
+                            'نظام كوبونات الخصم والعروض الترويجية',
+                            'تقارير مبيعات متقدمة وتحليلات الزوار',
+                            'دعم فني وتدريب شامل لمدة 3 أشهر'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'lms',
+                title: 'المنصة التدريبية المتكاملة (LMS)',
+                badge: 'للمعاهد والمدربين',
+                badgeColor: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+                icon: 'fa-graduation-cap',
+                gradient: 'from-emerald-600 to-teal-700',
+                shortDesc: 'نظام تعليمي متكامل يتيح للأكاديميات والمدربين بيع الدورات المسجلة وإدارة البث المباشر مع بوابة دخول خاصة لكل طالب ونظام حماية للمحتوى.',
+                problemSolution: 'يعاني المدربون من تسريب الفيديوهات التعليمية وصعوبة متابعة اشتراكات الطلاب يدوياً. منصتنا توفر بيئة تعليمية محمية بالكامل، تمنح كل طالب حساباً خاصاً وتنظم الدورات والاختبارات والشهادات آلياً.',
+                features: [
+                    'حماية متقدمة للفيديوهات لمنع التحميل أو التسريب',
+                    'بوابة دخول خاصة لكل طالب لمتابعة تقدمه في الدورة',
+                    'إمكانية بيع الدورات المسجلة أو إدارة الجلسات المباشرة',
+                    'نظام اختبارات تفاعلية وإصدار شهادات إتمام تلقائية',
+                    'لوحة تحكم شاملة للمدرب لإدارة الطلاب والمدفوعات',
+                    'واجهة مستخدم سهلة وسريعة تدعم التعلم من الهاتف'
+                ],
+                demos: [
+                    {
+                        title: 'ديمو واجهة الطالب والأكاديمية',
+                        desc: 'تصفح الدورات، مشاهدة الدروس، وتجربة حساب الطالب.',
+                        url: 'https://demo-lms-student.alrawi-solutions.com',
+                        icon: 'fa-user-graduate'
+                    },
+                    {
+                        title: 'ديمو لوحة تحكم المدرب والإدارة',
+                        desc: 'تجربة رفع الدروس، إدارة الطلاب، ومتابعة الاشتراكات.',
+                        url: 'https://demo-lms-admin.alrawi-solutions.com',
+                        icon: 'fa-chalkboard-user'
+                    }
+                ],
+                packages: [
+                    {
+                        id: 'lms-solo',
+                        name: 'باقة المدرب المستقل',
+                        price: 350,
+                        billing: 'تدفع لمرة واحدة',
+                        commissionRate: 20,
+                        popular: false,
+                        perks: [
+                            'منصة خاصة بهوية واسم المدرب',
+                            'إضافة حتى 10 دورات تدريبية',
+                            'نظام حماية المحتوى وحسابات الطلاب',
+                            'لوحة تحكم كاملة لإدارة المشتركين',
+                            'دعم فني وتدريب على الاستخدام'
+                        ]
+                    },
+                    {
+                        id: 'lms-academy',
+                        name: 'باقة الأكاديميات والمعاهد',
+                        price: 600,
+                        billing: 'تدفع لمرة واحدة',
+                        commissionRate: 25,
+                        popular: true,
+                        perks: [
+                            'عدد دورات ومدربين وطلاب غير محدود',
+                            'نظام إصدار الشهادات التلقائي بالاسم',
+                            'نظام اختبارات وتقييمات للطلاب',
+                            'ربط بوابات الدفع الإلكتروني المتعددة',
+                            'أولوية الدعم الفني وتخصيص الواجهات'
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'tabello',
+                title: 'تابيلو (Tabello) - المنيو الذكي',
+                badge: 'للمطاعم والكافيهات',
+                badgeColor: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30',
+                icon: 'fa-utensils',
+                gradient: 'from-amber-600 to-orange-700',
+                shortDesc: 'نظام منيو رقمي تفاعلي عبر رمز QR مع نظام طلب مباشر من الطاولة، شاشة خاصة للمطبخ والكاشير، ونظام ذكي لفلترة ورفع تقييمات جوجل ماب.',
+                problemSolution: 'المنيو الورقي مكلف عند تغيير الأسعار ولا يساعد في زيادة المبيعات. مع تابيلو، يمسح الزبون كود QR على الطاولة، يتصفح الأطباق بالصور، يطلب مباشرة فتصل الفاتورة للمطبخ، كما يوجه النظام الزبائن السعداء لتقييم المطعم 5 نجوم على جوجل ماب.',
+                features: [
+                    'منيو تفاعلي سريع يفتح بمسح رمز QR بدون تحميل تطبيق',
+                    'نظام طلب مباشر من الطاولة (Dine-in) أو سفري (Takeaway)',
+                    'شاشة لحظية للمطبخ والكاشير لاستقبال الطلبات فوراً',
+                    'فلتر ذكي للتقييمات: يرفع تقييمات جوجل ماب ويحول الشكاوى للإدارة',
+                    'تعديل الأسعار والأصناف وإخفاء الوجبات المنتهية بضغطة زر',
+                    'يدعم تعدد اللغات (عربي / إنجليزي) لخدمة كافة الزوار'
+                ],
+                demos: [
+                    {
+                        title: 'ديمو منيو الزبون التفاعلي (QR)',
+                        desc: 'جرّب تصفح الأصناف، إضافة وجبات للسلة، وإرسال الطلب.',
+                        url: 'https://demo-tabello-menu.alrawi-solutions.com',
+                        icon: 'fa-qrcode'
+                    },
+                    {
+                        title: 'ديمو شاشة المطبخ والكاشير (KDS)',
+                        desc: 'شاهد كيف تصل الطلبات لحظياً وتغيير حالة تحضير الطلب.',
+                        url: 'https://demo-tabello-kitchen.alrawi-solutions.com',
+                        icon: 'fa-display'
+                    }
+                ],
+                packages: [
+                    {
+                        id: 'tabello-monthly',
+                        name: 'الباقة الشهرية المرنة',
+                        price: 25,
+                        billing: 'شهرياً',
+                        commissionRate: 20,
+                        popular: false,
+                        perks: [
+                            'منيو QR تفاعلي غير محدود الأصناف',
+                            'شاشة استقبال الطلبات للكاشير والمطبخ',
+                            'نظام فلترة تقييمات جوجل ماب الذكي',
+                            'تصميم رموز QR جاهزة للطباعة للطاولات',
+                            'تحديثات ودعم فني مستمر'
+                        ]
+                    },
+                    {
+                        id: 'tabello-yearly',
+                        name: 'الباقة السنوية (وفر شهرين)',
+                        price: 240,
+                        billing: 'سنوياً',
+                        commissionRate: 25,
+                        popular: true,
+                        perks: [
+                            'جميع ميزات نظام تابيلو المتكامل لمدة عام كامل',
+                            'توفير 60 دينار مقارنة بالاشتراك الشهري',
+                            'إدخال كامل المنيو والصور مجاناً من قبل فريقنا',
+                            'تقارير الأصناف الأكثر طلباً وساعات الذروة',
+                            'دعم فني VIP على مدار الساعة'
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        // WhatsApp Number for Agency (Update with your actual number)
+        const AGENCY_WHATSAPP = '962790000000';
+
+        // Application State
+        let currentFilter = 'all';
+        let activeModalProject = null;
+        let currentDemoUrl = '';
+        let isPortalAuthenticated = false;
+        let savedLeads = JSON.parse(localStorage.getItem('alrawi_marketer_leads') || '[]');
+
+        // =====================================================================
+        // INITIALIZATION & THEME HANDLING
+        // =====================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            renderProjectsGrid();
+            renderCommissionTable();
+            renderCalculatorInputs();
+            renderLeadsList();
+        });
+
+        function initTheme() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeIcon = document.getElementById('theme-icon');
+            const savedTheme = localStorage.getItem('alrawi_theme');
+
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                themeIcon.classList.replace('fa-moon', 'fa-sun');
+            }
+
+            themeToggle.addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                const isDark = document.documentElement.classList.contains('dark');
+                localStorage.setItem('alrawi_theme', isDark ? 'dark' : 'light');
+                themeIcon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-base' : 'fa-solid fa-moon text-base';
+            });
+        }
+
+        // =====================================================================
+        // PUBLIC SHOWCASE RENDERING & FILTERING
+        // =====================================================================
+        function filterProjects(category) {
+            currentFilter = category;
+            
+            // Update active pill styling
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-pill active px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/20';
+                } else {
+                    btn.className = 'filter-pill px-5 py-2.5 rounded-xl text-sm font-bold transition-all bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700';
+                }
+            });
+
+            renderProjectsGrid();
+        }
+
+        function renderProjectsGrid() {
+            const grid = document.getElementById('projects-grid');
+            const filtered = currentFilter === 'all' 
+                ? projectsData 
+                : projectsData.filter(p => p.id === currentFilter);
+
+            grid.innerHTML = filtered.map(project => {
+                const startingPrice = Math.min(...project.packages.map(pkg => pkg.price));
+                const billingSample = project.packages[0].billing;
+
+                return `
+                <div class="group bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden">
+                    <!-- Card Top Visual Header -->
+                    <div class="relative h-44 bg-gradient-to-br ${project.gradient} p-6 flex flex-col justify-between text-white overflow-hidden">
+                        <div class="absolute -left-6 -bottom-6 text-white/10 text-8xl pointer-events-none group-hover:scale-110 transition-transform duration-500">
+                            <i class="fa-solid ${project.icon}"></i>
+                        </div>
+                        
+                        <div class="flex items-center justify-between relative z-10">
+                            <span class="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-bold">
+                                ${project.badge}
+                            </span>
+                            <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-lg">
+                                <i class="fa-solid ${project.icon}"></i>
+                            </div>
+                        </div>
+
+                        <div class="relative z-10">
+                            <h3 class="text-xl font-black tracking-tight">${project.title}</h3>
+                        </div>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">
+                                ${project.shortDesc}
+                            </p>
+
+                            <!-- Sub-demos preview tags -->
+                            <div class="mb-6">
+                                <span class="block text-xs font-bold text-slate-400 uppercase mb-2">النماذج التجريبية المتاحة (${project.demos.length}):</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${project.demos.map(d => `
+                                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold">
+                                            <i class="fa-solid ${d.icon} text-indigo-500 text-[11px]"></i>
+                                            ${d.title}
+                                        </span>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Footer Action -->
+                        <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs text-slate-500 dark:text-slate-400">تبدأ الباقات من</span>
+                                <div>
+                                    <span class="text-xl font-black text-slate-900 dark:text-white">${startingPrice}</span>
+                                    <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">دينار (${billingSample})</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-5 gap-2">
+                                <button onclick="openProjectModal('${project.id}', 'overview')" class="col-span-3 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-1.5">
+                                    <span>التفاصيل والأسعار</span>
+                                    <i class="fa-solid fa-arrow-left text-xs"></i>
+                                </button>
+                                <button onclick="openProjectModal('${project.id}', 'demos')" class="col-span-2 py-3 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-play"></i>
+                                    <span>الديمو</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // PROJECT DETAILS MODAL LOGIC
+        // =====================================================================
+        function openProjectModal(projectId, defaultTab = 'overview') {
+            const project = projectsData.find(p => p.id === projectId);
+            if (!project) return;
+
+            activeModalProject = project;
+
+            // Populate Header
+            document.getElementById('modal-header-banner').className = `relative p-6 sm:p-8 bg-gradient-to-l ${project.gradient} text-white`;
+            document.getElementById('modal-badge').textContent = project.badge;
+            document.getElementById('modal-title').textContent = project.title;
+            document.getElementById('modal-subtitle').textContent = project.shortDesc;
+
+            // Populate Tab 1: Overview
+            document.getElementById('modal-problem-solution').textContent = project.problemSolution;
+            document.getElementById('modal-features-grid').innerHTML = project.features.map(feat => `
+                <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
+                    <div class="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-check text-xs"></i>
+                    </div>
+                    <span class="text-sm font-medium text-slate-700 dark:text-slate-200">${feat}</span>
+                </div>
+            `).join('');
+
+            // Populate Tab 2: Live Demos
+            document.getElementById('modal-demos-list').innerHTML = project.demos.map(demo => `
+                <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-lg mb-3">
+                            <i class="fa-solid ${demo.icon}"></i>
+                        </div>
+                        <h4 class="text-base font-extrabold text-slate-900 dark:text-white">${demo.title}</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${demo.desc}</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-2">
+                        <button onclick="launchDemoPreview('${demo.title}', '${demo.desc}', '${demo.url}')" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            فتح الديمو التجريبي
+                        </button>
+                        <button onclick="copyTextToClipboard('${demo.url}', 'تم نسخ رابط الديمو بنجاح! يمكنك لصقه في واتساب')" class="py-2.5 px-3 rounded-xl bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 text-xs font-bold transition-colors" title="نسخ الرابط">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Populate Tab 3: Pricing
+            document.getElementById('modal-pricing-grid').innerHTML = project.packages.map(pkg => `
+                <div class="relative p-6 rounded-2xl ${pkg.popular ? 'bg-indigo-50/50 dark:bg-indigo-950/20 border-2 border-indigo-600' : 'bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700'} flex flex-col justify-between">
+                    ${pkg.popular ? '<span class="absolute -top-3 left-6 px-3 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">الباقة الأكثر اختياراً</span>' : ''}
+                    <div>
+                        <h4 class="text-lg font-extrabold text-slate-900 dark:text-white">${pkg.name}</h4>
+                        <div class="mt-3 mb-5 flex items-baseline gap-1.5">
+                            <span class="text-3xl font-black text-indigo-600 dark:text-indigo-400">${pkg.price}</span>
+                            <span class="text-sm font-bold text-slate-600 dark:text-slate-300">دينار أردني</span>
+                            <span class="text-xs text-slate-400">/ ${pkg.billing}</span>
+                        </div>
+
+                        <ul class="space-y-2.5 mb-6">
+                            ${pkg.perks.map(perk => `
+                                <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                    <i class="fa-solid fa-circle-check text-emerald-500 mt-1 shrink-0"></i>
+                                    <span>${perk}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+
+                    <button onclick="orderPackageWhatsApp('${project.title}', '${pkg.name}', ${pkg.price})" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 transition-all">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        اطلب الباقة الآن عبر واتساب
+                    </button>
+                </div>
+            `).join('');
+
+            // Show Modal & Switch Tab
+            const modal = document.getElementById('project-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchModalTab(defaultTab);
+        }
+
+        function closeProjectModal() {
+            const modal = document.getElementById('project-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchModalTab(tabName) {
+            document.querySelectorAll('.modal-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+                btn.className = 'modal-tab-btn py-4 px-4 text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition-colors';
+            });
+            document.getElementById(`tab-btn-${tabName}`).className = 'modal-tab-btn py-4 px-4 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 whitespace-nowrap transition-colors';
+        }
+
+        // =====================================================================
+        // DEMO PREVIEW & CLIPBOARD / WHATSAPP HELPERS
+        // =====================================================================
+        function launchDemoPreview(title, desc, url) {
+            currentDemoUrl = url;
+            document.getElementById('demo-preview-title').textContent = title;
+            document.getElementById('demo-preview-desc').textContent = desc;
+            document.getElementById('demo-browser-url').textContent = url;
+
+            const modal = document.getElementById('demo-preview-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDemoPreview() {
+            const modal = document.getElementById('demo-preview-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyCurrentDemoUrl() {
+            copyTextToClipboard(currentDemoUrl, 'تم نسخ رابط الديمو بنجاح!');
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const tempInput = document.createElement('input');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(successMsg, 'success');
+        }
+
+        function orderPackageWhatsApp(projectTitle, packageName, price) {
+            const text = `مرحباً الراوي للتسويق والحلول الرقمية، أرغب بالاستفسار وطلب الاشتراك في:\n- المشروع: ${projectTitle}\n- الباقة: ${packageName} (${price} دينار)`;
+            const url = `https://wa.me/${AGENCY_WHATSAPP}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function openWhatsAppGeneral() {
+            const text = 'مرحباً الراوي للتسويق والحلول الرقمية، أود الاستفسار عن أنظمتكم الرقمية.';
+            window.open(`https://wa.me/${AGENCY_WHATSAPP}?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // =====================================================================
+        // MARKETER PORTAL & AUTHENTICATION LOGIC
+        // =====================================================================
+        function handlePortalNavClick() {
+            if (isPortalAuthenticated) {
+                switchMainView('portal');
+            } else {
+                const pinModal = document.getElementById('pin-modal');
+                pinModal.classList.remove('hidden');
+                pinModal.classList.add('flex');
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-error').classList.add('hidden');
+                setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            }
+        }
+
+        function closePinModal() {
+            const pinModal = document.getElementById('pin-modal');
+            pinModal.classList.add('hidden');
+            pinModal.classList.remove('flex');
+        }
+
+        function verifyPin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('pin-input').value.trim();
+            if (pin === '1234') {
+                isPortalAuthenticated = true;
+                closePinModal();
+                switchMainView('portal');
+                showToast('تم تسجيل الدخول إلى بوابة المسوقين بنجاح', 'success');
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+            }
+        }
+
+        function logoutPortal() {
+            isPortalAuthenticated = false;
+            switchMainView('showcase');
+            showToast('تم تسجيل الخروج من بوابة المسوقين', 'info');
+        }
+
+        function switchMainView(viewName) {
+            const showcase = document.getElementById('showcase-view');
+            const portal = document.getElementById('portal-view');
+            const portalBtnIcon = document.getElementById('portal-btn-icon');
+            const portalBtnText = document.getElementById('portal-btn-text');
+
+            if (viewName === 'portal') {
+                showcase.classList.add('hidden');
+                portal.classList.remove('hidden');
+                portalBtnIcon.className = 'fa-solid fa-chart-pie text-emerald-400';
+                portalBtnText.textContent = 'لوحة المسوق';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                portal.classList.add('hidden');
+                showcase.classList.remove('hidden');
+                portalBtnIcon.className = isPortalAuthenticated ? 'fa-solid fa-unlock text-emerald-400' : 'fa-solid fa-lock text-amber-400';
+                portalBtnText.textContent = 'بوابة المسوقين';
+            }
+        }
+
+        // =====================================================================
+        // COMMISSION TABLE & INTERACTIVE PROFIT CALCULATOR
+        // =====================================================================
+        function renderCommissionTable() {
+            const tbody = document.getElementById('commission-table-body');
+            let rowsHtml = '';
+
+            projectsData.forEach(project => {
+                project.packages.forEach(pkg => {
+                    const profit = Math.round((pkg.price * pkg.commissionRate) / 100);
+                    rowsHtml += `
+                        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+                            <td class="py-3.5 px-4 font-bold text-slate-800 dark:text-slate-200">${project.title}</td>
+                            <td class="py-3.5 px-4 text-slate-600 dark:text-slate-400">${pkg.name}</td>
+                            <td class="py-3.5 px-4 font-bold text-slate-900 dark:text-white">${pkg.price} دينار</td>
+                            <td class="py-3.5 px-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs">
+                                    ${pkg.commissionRate}%
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 font-black text-emerald-600 dark:text-emerald-400">${profit} دينار</td>
+                        </tr>
+                    `;
+                });
+            });
+
+            tbody.innerHTML = rowsHtml;
+        }
+
+        function renderCalculatorInputs() {
+            const container = document.getElementById('calculator-inputs');
+            container.innerHTML = projectsData.map(project => {
+                // Use average or primary package for quick calculation
+                const mainPkg = project.packages[project.packages.length - 1];
+                const profitPerSale = Math.round((mainPkg.price * mainPkg.commissionRate) / 100);
+
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span>${project.title}</span>
+                            <span class="text-emerald-400"><span id="count-${project.id}">0</span> مبيعات (${profitPerSale} د/بيعة)</span>
+                        </div>
+                        <input type="range" id="slider-${project.id}" min="0" max="15" value="0" oninput="recalculateCommission()" class="w-full accent-emerald-400 cursor-pointer h-2 bg-slate-700 rounded-lg">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function recalculateCommission() {
+            let totalSalesAmount = 0;
+            let totalCommissionAmount = 0;
+
+            projectsData.forEach(project => {
+                const count = parseInt(document.getElementById(`slider-${project.id}`).value || '0', 10);
+                document.getElementById(`count-${project.id}`).textContent = count;
+
+                const mainPkg = project.packages[project.packages.length - 1];
+                const profitPerSale = Math.round((mainPkg.price * mainPkg.commissionRate) / 100);
+
+                totalSalesAmount += count * mainPkg.price;
+                totalCommissionAmount += count * profitPerSale;
+            });
+
+            document.getElementById('calc-total-sales').textContent = `${totalSalesAmount.toLocaleString()} دينار`;
+            document.getElementById('calc-total-commission').textContent = totalCommissionAmount.toLocaleString();
+        }
+
+        function resetCalculator() {
+            projectsData.forEach(project => {
+                const slider = document.getElementById(`slider-${project.id}`);
+                if (slider) slider.value = 0;
+            });
+            recalculateCommission();
+        }
+
+        // =====================================================================
+        // LEAD REGISTRATION & TRACKER (LOCALSTORAGE)
+        // =====================================================================
+        function handleLeadSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('lead-name').value.trim();
+            const phone = document.getElementById('lead-phone').value.trim();
+            const project = document.getElementById('lead-project').value;
+            const notes = document.getElementById('lead-notes').value.trim();
+
+            const newLead = {
+                id: Date.now(),
+                name,
+                phone,
+                project,
+                notes,
+                status: 'قيد المتابعة',
+                date: new Date().toLocaleDateString('ar-JO')
+            };
+
+            savedLeads.unshift(newLead);
+            localStorage.setItem('alrawi_marketer_leads', JSON.stringify(savedLeads));
+
+            document.getElementById('lead-form').reset();
+            renderLeadsList();
+            showToast('تم حفظ بيانات العميل في قائمتك بنجاح!', 'success');
+        }
+
+        function toggleLeadStatus(leadId) {
+            savedLeads = savedLeads.map(lead => {
+                if (lead.id === leadId) {
+                    lead.status = lead.status === 'قيد المتابعة' ? 'تم الإغلاق' : 'قيد المتابعة';
+                }
+                return lead;
+            });
+            localStorage.setItem('alrawi_marketer_leads', JSON.stringify(savedLeads));
+            renderLeadsList();
+        }
+
+        function deleteLead(leadId) {
+            savedLeads = savedLeads.filter(lead => lead.id !== leadId);
+            localStorage.setItem('alrawi_marketer_leads', JSON.stringify(savedLeads));
+            renderLeadsList();
+            showToast('تم حذف السجل', 'info');
+        }
+
+        function renderLeadsList() {
+            const container = document.getElementById('leads-list-container');
+            document.getElementById('leads-count-badge').textContent = `${savedLeads.length} عملاء`;
+
+            if (savedLeads.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+                        <i class="fa-solid fa-folder-open text-3xl text-slate-300 dark:text-slate-700 mb-2"></i>
+                        <p class="text-sm font-bold text-slate-500 dark:text-slate-400">لا يوجد عملاء مسجلين حالياً</p>
+                        <p class="text-xs text-slate-400 mt-1">استخدم النموذج المجاور لتسجيل أول عميل مهتم وحفظ عمولتك.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = savedLeads.map(lead => {
+                const isClosed = lead.status === 'تم الإغلاق';
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h4 class="font-bold text-sm text-slate-900 dark:text-white">${lead.name}</h4>
+                                <span class="text-xs text-slate-400">• ${lead.date}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3 mt-1 text-xs text-slate-600 dark:text-slate-300">
+                                <span dir="ltr"><i class="fa-solid fa-phone text-indigo-500 mr-1"></i>${lead.phone}</span>
+                                <span class="px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold">${lead.project}</span>
+                            </div>
+                            ${lead.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">"${lead.notes}"</p>` : ''}
+                        </div>
+
+                        <div class="flex items-center gap-2 self-end sm:self-center">
+                            <button onclick="toggleLeadStatus(${lead.id})" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${isClosed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'}">
+                                ${lead.status}
+                            </button>
+                            <button onclick="deleteLead(${lead.id})" class="w-8 h-8 rounded-lg bg-white dark:bg-slate-700 text-slate-400 hover:text-red-500 flex items-center justify-center border border-slate-200 dark:border-slate-600 transition-colors" title="حذف">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // OWNER QUICK CONFIG MODAL (LIVE PRICE & COMMISSION EDITOR)
+        // =====================================================================
+        function toggleAdminEditModal() {
+            const modal = document.getElementById('admin-edit-modal');
+            const isHidden = modal.classList.contains('hidden');
+
+            if (isHidden) {
+                renderAdminConfigList();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                // Re-render everything with updated numbers
+                renderProjectsGrid();
+                renderCommissionTable();
+                renderCalculatorInputs();
+                recalculateCommission();
+                showToast('تم تحديث الأسعار ونسب العمولات بنجاح', 'success');
+            }
+        }
+
+        function renderAdminConfigList() {
+            const container = document.getElementById('admin-config-list');
+            let html = '';
+
+            projectsData.forEach((proj, pIdx) => {
+                proj.packages.forEach((pkg, pkgIdx) => {
+                    html += `
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
+                            <div>
+                                <span class="block text-[11px] font-bold text-indigo-600 dark:text-indigo-400">${proj.title}</span>
+                                <span class="font-bold text-sm text-slate-900 dark:text-white">${pkg.name}</span>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-500 mb-1">السعر (دينار)</label>
+                                <input type="number" value="${pkg.price}" onchange="updatePackageValue(${pIdx}, ${pkgIdx}, 'price', this.value)" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-500 mb-1">نسبة العمولة (%)</label>
+                                <input type="number" value="${pkg.commissionRate}" onchange="updatePackageValue(${pIdx}, ${pkgIdx}, 'commissionRate', this.value)" class="w-full px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-sm font-bold">
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            container.innerHTML = html;
+        }
+
+        function updatePackageValue(pIdx, pkgIdx, field, val) {
+            const num = parseFloat(val);
+            if (!isNaN(num) && num >= 0) {
+                projectsData[pIdx].packages[pkgIdx][field] = num;
+            }
+        }
+
+        // =====================================================================
+        // TOAST NOTIFICATION SYSTEM
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-slate-900 dark:bg-emerald-600 text-white' : 'bg-slate-800 text-white';
+            const iconClass = type === 'success' ? 'fa-circle-check text-emerald-400 dark:text-white' : 'fa-circle-info text-indigo-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold ${bgClass} transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

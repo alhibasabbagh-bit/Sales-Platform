@@ -1,0 +1,276 @@
+{
+  "entities": {
+    "CatalogSettings": {
+      "title": "CatalogSettings",
+      "description": "Shared platform catalog containing projects, packages, pricing, commissions, and live demo URLs editable only by the verified owner.",
+      "type": "object",
+      "properties": {
+        "projects": {
+          "type": "array",
+          "description": "List of up to 30 digital solution services with packages and live demo links."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the verified owner who last updated the catalog."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last catalog update."
+        }
+      },
+      "required": ["projects", "updatedBy", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile document for an authenticated marketer or owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the marketer."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Email address of the user."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["marketer", "admin"],
+          "description": "Access role; self-registration is strictly restricted to marketer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin role marker document managed out-of-band.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        }
+      },
+      "required": ["email"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Customer lead registered by a marketer to reserve commission rights.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the marketer who registered this lead."
+        },
+        "marketerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Email of the marketer who registered this lead."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Customer or business name."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "description": "Customer phone or WhatsApp number."
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Project or solution the customer is interested in."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional marketer notes about the lead."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["قيد المتابعة", "تم الإغلاق"],
+          "description": "Follow-up status of the lead; 'تم الإغلاق' is terminal for non-admins."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Localized Arabic registration date string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of lead creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last lead update."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "marketerEmail",
+        "name",
+        "phone",
+        "project",
+        "notes",
+        "status",
+        "date",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Follow-up appointment and reminder scheduled by a marketer for a client.",
+      "type": "object",
+      "properties": {
+        "marketerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the marketer who owns this reminder."
+        },
+        "marketerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Email address of the marketer who owns this reminder."
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Customer or business name."
+        },
+        "clientPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 30,
+          "description": "Customer phone or WhatsApp number."
+        },
+        "clientEmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional customer email address for email reminders."
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Interested project or service name."
+        },
+        "taskType": {
+          "type": "string",
+          "enum": ["follow_up", "meeting", "closing", "renewal"],
+          "description": "Category of the scheduled follow-up task."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Scheduled date in YYYY-MM-DD format."
+        },
+        "time": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "Scheduled time in HH:mm 24-hour format."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional follow-up notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["قيد الانتظار", "تم التواصل", "مؤجل"],
+          "description": "Current status of the reminder."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of reminder creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last reminder update."
+        }
+      },
+      "required": [
+        "marketerUid",
+        "marketerEmail",
+        "clientName",
+        "clientPhone",
+        "clientEmail",
+        "project",
+        "taskType",
+        "date",
+        "time",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/settings/{configId}": {
+      "schema": { "$ref": "#/entities/CatalogSettings" },
+      "description": "Publicly readable catalog configuration (`catalog` doc) writable exclusively by the verified platform owner."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role registry; read-only for self, never writable from client SDK."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated to the profile owner or verified platform admin."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Marketer-owned customer leads strictly isolated to their ownerUid or verified platform admin."
+    },
+    "/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "Marketer-owned follow-up reminders strictly isolated to their marketerUid or verified platform admin."
+    }
+  }
+}

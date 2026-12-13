@@ -1,0 +1,302 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL PRIMITIVES
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email in ['rawia302021@gmail.com', 'suadiarabiasafety@gmail.com'] ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // =========================================================================
+    // VALIDATION BLUEPRINTS (Anti-Update-Gap & Strict Schema Enforcement)
+    // =========================================================================
+    function isValidCatalogSettings(data) {
+      return data.keys().hasAll(['projects', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['projects', 'updatedBy', 'updatedAt']) &&
+        data.projects is list &&
+        data.projects.size() >= 1 &&
+        data.projects.size() <= 30 &&
+        data.projects[0] is map &&
+        isValidId(data.updatedBy) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 100 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 200 &&
+        data.role in ['marketer', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'ownerUid', 'marketerEmail', 'name', 'phone', 'project',
+          'notes', 'status', 'date', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid', 'marketerEmail', 'name', 'phone', 'project',
+          'notes', 'status', 'date', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        data.marketerEmail is string &&
+        data.marketerEmail.size() >= 3 &&
+        data.marketerEmail.size() <= 200 &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 120 &&
+        data.phone is string &&
+        data.phone.size() >= 5 &&
+        data.phone.size() <= 30 &&
+        data.project is string &&
+        data.project.size() >= 1 &&
+        data.project.size() <= 120 &&
+        data.notes is string &&
+        data.notes.size() <= 600 &&
+        data.status in ['قيد المتابعة', 'تم الإغلاق'] &&
+        data.date is string &&
+        data.date.size() >= 1 &&
+        data.date.size() <= 40 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReminder(data) {
+      return data.keys().hasAll([
+          'marketerUid', 'marketerEmail', 'clientName', 'clientPhone',
+          'clientEmail', 'project', 'taskType', 'date', 'time', 'notes',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'marketerUid', 'marketerEmail', 'clientName', 'clientPhone',
+          'clientEmail', 'project', 'taskType', 'date', 'time', 'notes',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.marketerUid) &&
+        data.marketerEmail is string &&
+        data.marketerEmail.size() >= 3 &&
+        data.marketerEmail.size() <= 200 &&
+        data.clientName is string &&
+        data.clientName.size() >= 1 &&
+        data.clientName.size() <= 120 &&
+        data.clientPhone is string &&
+        data.clientPhone.size() >= 5 &&
+        data.clientPhone.size() <= 30 &&
+        data.clientEmail is string &&
+        data.clientEmail.size() <= 200 &&
+        data.project is string &&
+        data.project.size() >= 1 &&
+        data.project.size() <= 120 &&
+        data.taskType in ['follow_up', 'meeting', 'closing', 'renewal'] &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.time is string &&
+        data.time.size() == 5 &&
+        data.time.matches('^[0-9]{2}:[0-9]{2}$') &&
+        data.notes is string &&
+        data.notes.size() <= 600 &&
+        data.status in ['قيد الانتظار', 'تم التواصل', 'مؤجل'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // COLLECTION 1: /settings/{configId} (Signed-in catalog, Owner-only write)
+    // =========================================================================
+    match /settings/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && configId == 'catalog';
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(configId) &&
+        configId == 'catalog' &&
+        isValidCatalogSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(configId) &&
+        configId == 'catalog' &&
+        isValidCatalogSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['projects', 'updatedBy', 'updatedAt']) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(configId) &&
+        configId == 'catalog' &&
+        isAdmin();
+    }
+
+    // =========================================================================
+    // COLLECTION 2: /admins/{uid} (Trusted admin registry — client read-only self)
+    // =========================================================================
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // COLLECTION 3: /users/{uid} (Private user profiles — PII isolated)
+    // =========================================================================
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        request.auth.uid == uid &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().role == 'marketer' &&
+        incoming().createdAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt && (
+          (
+            request.auth.uid == uid &&
+            incoming().email == existing().email &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName'])
+          ) || (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role'])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(uid) && isAdmin();
+    }
+
+    // =========================================================================
+    // COLLECTION 4: /leads/{leadId} (Marketer leads — PII isolated + Terminal Lock)
+    // =========================================================================
+    match /leads/{leadId} {
+      allow get: if isVerifiedUser() &&
+        isValidId(leadId) &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser() &&
+        (resource.data.ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().marketerEmail == request.auth.token.email &&
+        incoming().status == 'قيد المتابعة' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            // Action: Marketer closes an active lead (terminal state lock prevents edits once closed)
+            existing().ownerUid == request.auth.uid &&
+            existing().status == 'قيد المتابعة' &&
+            incoming().marketerEmail == existing().marketerEmail &&
+            incoming().status == 'تم الإغلاق' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) || (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(leadId) &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // =========================================================================
+    // COLLECTION 5: /reminders/{reminderId} (Marketer calendar & reminders)
+    // =========================================================================
+    match /reminders/{reminderId} {
+      allow get: if isVerifiedUser() &&
+        isValidId(reminderId) &&
+        (existing().marketerUid == request.auth.uid || isAdmin());
+
+      allow list: if isVerifiedUser() &&
+        (resource.data.marketerUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reminderId) &&
+        isValidReminder(incoming()) &&
+        incoming().marketerUid == request.auth.uid &&
+        incoming().marketerEmail == request.auth.token.email &&
+        incoming().status == 'قيد الانتظار' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(reminderId) &&
+        isValidReminder(incoming()) &&
+        incoming().marketerUid == existing().marketerUid &&
+        incoming().marketerEmail == existing().marketerEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            // Action: Marketer updates active reminder status or reschedules (terminal lock once contacted)
+            existing().marketerUid == request.auth.uid &&
+            existing().status != 'تم التواصل' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'date', 'time', 'notes', 'updatedAt'])
+          ) || (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'clientName', 'clientPhone', 'clientEmail', 'project',
+              'taskType', 'date', 'time', 'notes', 'status', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(reminderId) &&
+        (existing().marketerUid == request.auth.uid || isAdmin());
+    }
+  }
+}
