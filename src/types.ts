@@ -27,7 +27,8 @@ export type ProjectIconKey =
   | 'bot'
   | 'palette'
   | 'code'
-  | 'briefcase';
+  | 'briefcase'
+  | 'package';
 
 export interface ProjectDemo {
   id: string;
@@ -46,10 +47,13 @@ export interface ProjectPackage {
   name: string;
   subtitle?: string;
   price: number;
+  priceUsd?: number;
   currency?: CurrencyCode;
   billing: string;
   billingCycle?: BillingCycle;
   renewalNote?: string;
+  renewalNoteUsd?: string;
+  annualPaymentLabel?: string;
   commissionAmount: number;
   commissionNote?: string;
   annualRenewalCommission?: number;

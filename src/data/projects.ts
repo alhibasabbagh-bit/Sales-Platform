@@ -1,4 +1,4 @@
-import { BillingCycle, CurrencyCode, Project } from '../types';
+import { BillingCycle, CurrencyCode, Project, ProjectPackage } from '../types';
 
 export const AGENCY_WHATSAPP = '962797355221';
 export const OFFICIAL_SITE_URL = 'https://alhibajo.online/';
@@ -52,6 +52,78 @@ export function buildPackageWhatsAppUrl(
   );
 }
 
+export function getProjectAnnualSummary(
+  project: Project,
+  activePackages?: ProjectPackage[]
+): { hasAnnual: boolean; label: string } {
+  const pkgs =
+    activePackages && activePackages.length > 0
+      ? activePackages
+      : project.packages;
+
+  const annualLabels = Array.from(
+    new Set(
+      pkgs
+        .map((pkg) => (pkg.annualPaymentLabel ?? '').trim())
+        .filter((val) => val.length > 0)
+    )
+  );
+
+  if (annualLabels.length === 0) {
+    const allMonthly =
+      pkgs.length > 0 &&
+      pkgs.every(
+        (pkg) =>
+          pkg.billingCycle === 'monthly' || pkg.billing.includes('شهري')
+      );
+    return {
+      hasAnnual: false,
+      label: allMonthly ? 'لا يوجد (اشتراك شهري)' : 'لا يوجد دفعة سنوية',
+    };
+  }
+
+  if (annualLabels.length === 1) {
+    const hasMixedWithoutAnnual = pkgs.some(
+      (pkg) => !(pkg.annualPaymentLabel ?? '').trim()
+    );
+    if (project.id === 'inventory-system' && hasMixedWithoutAnnual) {
+      return {
+        hasAnnual: true,
+        label: '50 دينار / سنوياً (لباقة مدى الحياة)',
+      };
+    }
+    return { hasAnnual: true, label: annualLabels[0] };
+  }
+
+  if (project.id === 'tabello') {
+    return {
+      hasAnnual: true,
+      label: 'يبدأ من 45 دينار / سنوياً (حسب الباقة)',
+    };
+  }
+
+  if (project.id === 'lms') {
+    const firstCycle = pkgs[0]?.billingCycle;
+    if (firstCycle === 'lifetime') {
+      return {
+        hasAnnual: true,
+        label: '35 / 45 / 75 دينار سنوياً (استضافة ودعم)',
+      };
+    }
+    if (firstCycle === 'annual') {
+      return {
+        hasAnnual: true,
+        label: '199 / 299 / 699 دينار سنوياً (تجديد)',
+      };
+    }
+  }
+
+  return {
+    hasAnnual: true,
+    label: `يبدأ من ${annualLabels[0]}`,
+  };
+}
+
 export const INITIAL_PROJECTS: Project[] = [
   {
     id: 'ecommerce',
@@ -65,7 +137,7 @@ export const INITIAL_PROJECTS: Project[] = [
     problemSolution:
       'امتلاك متجر إلكتروني احترافي لم يعد يتطلب ميزانيات ضخمة. نوفر لك 3 باقات مرنة تناسب كل مرحلة من نمو تجارتك — بدفع سنوي موفر (تجديد سنوي 50 د.أ فقط للدومين والاستضافة والدعم الفني) أو اشتراك شهري شامل الاستضافة والدعم بدون التزامات كبيرة.',
     pricingNote:
-      'الباقات السنوية (199 / 299 / 435 د.أ) تشمل السنة الأولى كاملة وتُجدد سنوياً بقيمة 50 د.أ فقط للدومين والاستضافة والدعم الفني. أما الباقات الشهرية (25 / 35 / 55 د.أ شهرياً) فشاملة الاستضافة والدعم طوال فترة الاشتراك.',
+      'الباقات السنوية (199 / 299 / 399 د.أ) تشمل السنة الأولى كاملة وتُجدد سنوياً بقيمة 50 د.أ فقط للدومين والاستضافة والدعم الفني. أما الباقات الشهرية (25 / 35 / 55 د.أ شهرياً) فشاملة الاستضافة والدعم طوال فترة الاشتراك.',
     features: [
       'متجر عربي متكامل وسريع متجاوب 100% مع الهواتف الذكية',
       'دفع عند الاستلام + كليك (CliQ) وربط مباشر مع واتساب لاستقبال الطلبات',
@@ -102,6 +174,7 @@ export const INITIAL_PROJECTS: Project[] = [
         billingCycle: 'annual',
         renewalNote:
           'التجديد السنوي: 50 د.أ سنوياً بدل الدومين والاستضافة والدعم الفني',
+        annualPaymentLabel: '50 دينار / سنوياً (دومين + استضافة + دعم)',
         commissionAmount: 45,
         annualRenewalCommission: 10,
         popular: false,
@@ -123,6 +196,7 @@ export const INITIAL_PROJECTS: Project[] = [
         billingCycle: 'annual',
         renewalNote:
           'التجديد السنوي: 50 د.أ سنوياً بدل الدومين والاستضافة والدعم الفني',
+        annualPaymentLabel: '50 دينار / سنوياً (دومين + استضافة + دعم)',
         commissionAmount: 70,
         annualRenewalCommission: 10,
         popular: true,
@@ -138,12 +212,13 @@ export const INITIAL_PROJECTS: Project[] = [
         id: 'ecom-ai-annual',
         name: 'باقة المتجر الذكي (AI Store)',
         subtitle: 'أقوى متجر إلكتروني مدعوم بمساعد مبيعات ذكي يعمل 24/7.',
-        price: 435,
+        price: 399,
         currency: 'JOD',
         billing: 'سنوياً',
         billingCycle: 'annual',
         renewalNote:
           'التجديد السنوي: 50 د.أ سنوياً بدل الدومين والاستضافة والدعم الفني',
+        annualPaymentLabel: '50 دينار / سنوياً (دومين + استضافة + دعم)',
         commissionAmount: 100,
         annualRenewalCommission: 10,
         popular: false,
@@ -164,8 +239,9 @@ export const INITIAL_PROJECTS: Project[] = [
         currency: 'JOD',
         billing: 'شهرياً (شامل الاستضافة والدعم)',
         billingCycle: 'monthly',
-        commissionAmount: 25,
-        commissionNote: 'أول شهر',
+        annualPaymentLabel: '',
+        commissionAmount: 6.25,
+        commissionNote: 'شهرياً طوال استمرار العميل',
         annualRenewalCommission: 0,
         popular: false,
         perks: [
@@ -183,8 +259,9 @@ export const INITIAL_PROJECTS: Project[] = [
         currency: 'JOD',
         billing: 'شهرياً (شامل الاستضافة والدعم)',
         billingCycle: 'monthly',
-        commissionAmount: 35,
-        commissionNote: 'أول شهر',
+        annualPaymentLabel: '',
+        commissionAmount: 8.75,
+        commissionNote: 'شهرياً طوال استمرار العميل',
         annualRenewalCommission: 0,
         popular: true,
         perks: [
@@ -203,8 +280,9 @@ export const INITIAL_PROJECTS: Project[] = [
         currency: 'JOD',
         billing: 'شهرياً (شامل الاستضافة والدعم)',
         billingCycle: 'monthly',
-        commissionAmount: 55,
-        commissionNote: 'أول شهر',
+        annualPaymentLabel: '',
+        commissionAmount: 13.75,
+        commissionNote: 'شهرياً طوال استمرار العميل',
         annualRenewalCommission: 0,
         popular: false,
         perks: [
@@ -251,6 +329,7 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'الباقة الأساسية المتكاملة',
         price: 185,
         billing: 'تأسيس لمرة واحدة + سنة مجانية',
+        annualPaymentLabel: '45 دينار / سنوياً (استضافة + دومين + دعم)',
         commissionAmount: 45,
         annualRenewalCommission: 10,
         popular: false,
@@ -266,6 +345,8 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'الباقة المتوسطة (3 ميزات إضافية)',
         price: 265,
         billing: 'التأسيس + السنة الأولى شاملة',
+        annualPaymentLabel:
+          '185 دينار / سنوياً (140 ميزات + 45 استضافة ودومين)',
         commissionAmount: 65,
         annualRenewalCommission: 10,
         popular: false,
@@ -281,6 +362,8 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'الباقة الذهبية الشاملة (جميع الميزات الـ 5)',
         price: 299,
         billing: 'التأسيس + السنة الأولى شاملة',
+        annualPaymentLabel:
+          '235 دينار / سنوياً (190 ميزات + 45 استضافة ودومين)',
         commissionAmount: 75,
         annualRenewalCommission: 10,
         popular: true,
@@ -335,6 +418,7 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'باقة صفحة الهبوط المتكاملة',
         price: 75,
         billing: 'دفعة واحدة (تشمل أول سنة مجاناً)',
+        annualPaymentLabel: '45 دينار / سنوياً (بعد السنة الأولى)',
         commissionAmount: 25,
         annualRenewalCommission: 10,
         popular: true,
@@ -383,6 +467,7 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'باقة الموقع الإلكتروني المتكامل (5 صفحات)',
         price: 200,
         billing: 'دفعة واحدة (تشمل أول سنة مجاناً)',
+        annualPaymentLabel: '45 دينار / سنوياً (بعد السنة الأولى)',
         commissionAmount: 75,
         annualRenewalCommission: 10,
         popular: true,
@@ -399,16 +484,16 @@ export const INITIAL_PROJECTS: Project[] = [
   {
     id: 'lms',
     title: 'المنصة التدريبية المتكاملة (LMS) - تَعلُّمو',
-    categoryLabel: 'للمعاهد والمدربين · يبدأ من 14 دولار/شهرياً',
-    currency: 'USD',
+    categoryLabel: 'للمعاهد والمدربين · يبدأ من 29 د.أ/شهرياً',
+    currency: 'JOD',
     icon: 'graduation-cap',
     gradient: 'from-emerald-600 to-teal-800',
     shortDesc:
-      'منصة تعليمية متكاملة للمدربين المستقلين والمعاهد والأكاديميات بباقات مرنة (شهري، سنوي مع توفير شهرين، أو مدى الحياة بدفعة واحدة) مع شهادات QR وأكواد تفعيل و0% عمولة على مبيعاتك.',
+      'منصة تعليمية متكاملة للمدربين المستقلين والمعاهد والأكاديميات بـ 3 خطط مرنة (شهري يبدأ من 29 د.أ، سنوي يبدأ من 199 د.أ، أو مدى الحياة يبدأ من 700 د.أ) مع شهادات QR وأكواد تفعيل و0% عمولة على مبيعاتك.',
     problemSolution:
       'يعاني المدربون والمعاهد من تسريب المحتوى التعليمي وصعوبة إدارة اشتراكات الطلاب يدوياً. توفر منصة تَعلُّمو بيئة تدريبية احترافية محمية بالكامل بأكواد تفعيل (Voucher)، شهادات إلكترونية موثقة برمز QR، تخصيص كامل لهوية المركز، و0% عمولة على مبيعاتك.',
     pricingNote:
-      'اختر نظام الاشتراك الأنسب لعميلك: اشتراك شهري يبدأ من 14 دولار، أو اشتراك سنوي (وفر شهرين) يبدأ من 141 دولار، أو باقات مدى الحياة بدفعة واحدة تبدأ من 338 دولار (تشمل السنة الأولى استضافة ودعم فني مجاناً).',
+      'اختر مدة الاشتراك (شهري | سنوي | مدى الحياة) وبدّل بين الدينار الأردني (العملة الأساسية) وما يعادله بالدولار بضغطة زر.',
     features: [
       '0% عمولة على مبيعات دوراتك مع نظام أكواد تفعيل (Voucher) احترافي',
       'شهادات إلكترونية موثقة مع رمز QR وقوالب مخصصة باسم واعتماد المركز',
@@ -427,16 +512,19 @@ export const INITIAL_PROJECTS: Project[] = [
       },
     ],
     packages: [
-      // Monthly Packages (اشتراك شهري)
+      // Monthly Packages (شهري)
       {
         id: 'lms-starter-monthly',
         name: 'باقة البداية (Starter)',
         subtitle: 'مثالية للمدربين المستقلين وبداية إطلاق دوراتك الاحترافية.',
-        price: 14,
-        currency: 'USD',
+        price: 29,
+        priceUsd: 41,
+        currency: 'JOD',
         billing: 'شهرياً',
         billingCycle: 'monthly',
-        commissionAmount: 4,
+        annualPaymentLabel: '',
+        commissionAmount: 7.25,
+        commissionNote: '25% شهرياً طوال استمرار العميل',
         annualRenewalCommission: 0,
         popular: false,
         perks: [
@@ -452,11 +540,14 @@ export const INITIAL_PROJECTS: Project[] = [
         id: 'lms-pro-monthly',
         name: 'باقة المعاهد (Pro)',
         subtitle: 'الخيار الأفضل للمعاهد التدريبية والأكاديميات النامية.',
-        price: 35,
-        currency: 'USD',
+        price: 49,
+        priceUsd: 69,
+        currency: 'JOD',
         billing: 'شهرياً',
         billingCycle: 'monthly',
-        commissionAmount: 10,
+        annualPaymentLabel: '',
+        commissionAmount: 12.25,
+        commissionNote: '25% شهرياً طوال استمرار العميل',
         annualRenewalCommission: 0,
         popular: true,
         perks: [
@@ -472,11 +563,14 @@ export const INITIAL_PROJECTS: Project[] = [
         id: 'lms-whitelabel-monthly',
         name: 'باقة المؤسسات (White Label)',
         subtitle: 'منصة مستقلة بالكامل بهويتك ودومينك الخاص دون حدود.',
-        price: 63,
-        currency: 'USD',
+        price: 69,
+        priceUsd: 97,
+        currency: 'JOD',
         billing: 'شهرياً',
         billingCycle: 'monthly',
-        commissionAmount: 16,
+        annualPaymentLabel: '',
+        commissionAmount: 17.25,
+        commissionNote: '25% شهرياً طوال استمرار العميل',
         annualRenewalCommission: 0,
         popular: false,
         perks: [
@@ -488,17 +582,19 @@ export const INITIAL_PROJECTS: Project[] = [
           'صلاحيات متعددة للمدربين والإداريين',
         ],
       },
-      // Annual Packages (اشتراك سنوي - وفر شهرين)
+      // Annual Packages (سنوي)
       {
         id: 'lms-starter-annual',
         name: 'باقة البداية (Starter)',
         subtitle: 'مثالية للمدربين المستقلين وبداية إطلاق دوراتك الاحترافية.',
-        price: 141,
-        currency: 'USD',
+        price: 199,
+        priceUsd: 280,
+        currency: 'JOD',
         billing: 'سنوياً',
         billingCycle: 'annual',
-        commissionAmount: 35,
-        annualRenewalCommission: 14,
+        annualPaymentLabel: '199 دينار / سنوياً (تجديد الاشتراك السنوي)',
+        commissionAmount: 50,
+        annualRenewalCommission: 20,
         popular: false,
         perks: [
           'حتى 100 طالب مسجل',
@@ -513,12 +609,14 @@ export const INITIAL_PROJECTS: Project[] = [
         id: 'lms-pro-annual',
         name: 'باقة المعاهد (Pro)',
         subtitle: 'الخيار الأفضل للمعاهد التدريبية والأكاديميات النامية.',
-        price: 353,
-        currency: 'USD',
+        price: 299,
+        priceUsd: 422,
+        currency: 'JOD',
         billing: 'سنوياً',
         billingCycle: 'annual',
-        commissionAmount: 90,
-        annualRenewalCommission: 35,
+        annualPaymentLabel: '299 دينار / سنوياً (تجديد الاشتراك السنوي)',
+        commissionAmount: 75,
+        annualRenewalCommission: 30,
         popular: true,
         perks: [
           'حتى 500 طالب مسجل',
@@ -533,12 +631,14 @@ export const INITIAL_PROJECTS: Project[] = [
         id: 'lms-whitelabel-annual',
         name: 'باقة المؤسسات (White Label)',
         subtitle: 'منصة مستقلة بالكامل بهويتك ودومينك الخاص دون حدود.',
-        price: 635,
-        currency: 'USD',
+        price: 699,
+        priceUsd: 986,
+        currency: 'JOD',
         billing: 'سنوياً',
         billingCycle: 'annual',
-        commissionAmount: 160,
-        annualRenewalCommission: 60,
+        annualPaymentLabel: '699 دينار / سنوياً (تجديد الاشتراك السنوي)',
+        commissionAmount: 175,
+        annualRenewalCommission: 70,
         popular: false,
         perks: [
           'طلاب ودورات تدريبية غير محدودة',
@@ -549,18 +649,22 @@ export const INITIAL_PROJECTS: Project[] = [
           'صلاحيات متعددة للمدربين والإداريين',
         ],
       },
-      // Lifetime Packages (مدى الحياة - دفعة واحدة)
+      // Lifetime Packages (مدى الحياة)
       {
         id: 'lms-starter-lifetime',
         name: 'باقة البداية (Starter)',
         subtitle: 'مثالية للمدربين المستقلين وبداية إطلاق دوراتك الاحترافية.',
-        price: 338,
-        currency: 'USD',
+        price: 700,
+        priceUsd: 987,
+        currency: 'JOD',
         billing: 'دفعة واحدة',
         billingCycle: 'lifetime',
-        renewalNote: 'السنة الأولى مجاناً، ثم 21 دولار سنوياً بدل استضافة ودعم فني',
-        commissionAmount: 85,
-        annualRenewalCommission: 5,
+        renewalNote: 'تُدفع مرة واحدة + 35 دينار سنوياً للاستضافة والدعم الفني',
+        renewalNoteUsd:
+          'تُدفع مرة واحدة + 35 دينار (≈ 49 دولار) سنوياً للاستضافة والدعم الفني',
+        annualPaymentLabel: '35 دينار / سنوياً (استضافة ودعم فني)',
+        commissionAmount: 175,
+        annualRenewalCommission: 9,
         popular: false,
         perks: [
           'حتى 100 طالب مسجل',
@@ -575,14 +679,17 @@ export const INITIAL_PROJECTS: Project[] = [
         id: 'lms-pro-lifetime',
         name: 'باقة المعاهد (Pro)',
         subtitle: 'الخيار الأفضل للمعاهد التدريبية والأكاديميات النامية.',
-        price: 776,
-        currency: 'USD',
+        price: 1200,
+        priceUsd: 1692,
+        currency: 'JOD',
         billing: 'دفعة واحدة',
         billingCycle: 'lifetime',
-        renewalNote:
-          'السنة الأولى مجاناً، ثم 49 دولار سنوياً بدل استضافة ونطاق فرعي ودعم فني',
-        commissionAmount: 195,
-        annualRenewalCommission: 10,
+        renewalNote: 'تُدفع مرة واحدة + 45 دينار سنوياً للاستضافة والدعم الفني',
+        renewalNoteUsd:
+          'تُدفع مرة واحدة + 45 دينار (≈ 63 دولار) سنوياً للاستضافة والدعم الفني',
+        annualPaymentLabel: '45 دينار / سنوياً (استضافة ودعم فني)',
+        commissionAmount: 300,
+        annualRenewalCommission: 11,
         popular: true,
         perks: [
           'حتى 500 طالب مسجل',
@@ -597,14 +704,18 @@ export const INITIAL_PROJECTS: Project[] = [
         id: 'lms-whitelabel-lifetime',
         name: 'باقة المؤسسات (White Label)',
         subtitle: 'منصة مستقلة بالكامل بهويتك ودومينك الخاص دون حدود.',
-        price: 1340,
-        currency: 'USD',
+        price: 2300,
+        priceUsd: 3243,
+        currency: 'JOD',
         billing: 'دفعة واحدة',
         billingCycle: 'lifetime',
         renewalNote:
-          'السنة الأولى مجاناً، ثم 71 دولار سنوياً بدل استضافة ودعم فني – أو 92 دولار شاملة تجديد الدومين',
-        commissionAmount: 335,
-        annualRenewalCommission: 15,
+          'تُدفع مرة واحدة + 75 دينار سنوياً للاستضافة والدعم الفني والدومين',
+        renewalNoteUsd:
+          'تُدفع مرة واحدة + 75 دينار (≈ 106 دولار) سنوياً للاستضافة والدعم الفني والدومين',
+        annualPaymentLabel: '75 دينار / سنوياً (استضافة ودعم ودومين)',
+        commissionAmount: 575,
+        annualRenewalCommission: 19,
         popular: false,
         perks: [
           'طلاب ودورات تدريبية غير محدودة',
@@ -644,6 +755,7 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'باقة إدارة الصفحة الكاملة (ميتا)',
         price: 250,
         billing: 'شهرياً (غير شامل مبلغ التمويل)',
+        annualPaymentLabel: '',
         commissionAmount: 75,
         annualRenewalCommission: 0,
         popular: true,
@@ -682,6 +794,7 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'فيديو ذكاء اصطناعي واحد (أقل من 59 ثانية)',
         price: 40,
         billing: 'للفيديو الواحد (أقل من 59 ثانية)',
+        annualPaymentLabel: '',
         commissionAmount: 15,
         annualRenewalCommission: 0,
         popular: true,
@@ -720,6 +833,7 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'باقة الإعلان الواحد عبر جوجل',
         price: 200,
         billing: 'للإعلان الواحد (من أسبوع إلى شهر)',
+        annualPaymentLabel: '',
         commissionAmount: 75,
         annualRenewalCommission: 0,
         popular: true,
@@ -757,6 +871,7 @@ export const INITIAL_PROJECTS: Project[] = [
         name: 'باقة ربط الأتمتة عبر ماني شات (حساب واحد)',
         price: 200,
         billing: 'للحساب الواحد (10 مسجات خلال الشهر)',
+        annualPaymentLabel: '',
         commissionAmount: 75,
         annualRenewalCommission: 0,
         popular: true,
@@ -765,6 +880,72 @@ export const INITIAL_PROJECTS: Project[] = [
           'إعداد 10 مسجات / مسارات رد آلي خلال الشهر',
           'أتمتة الرد الفوري على التعليقات والرسائل الخاصة',
           'اختبار كامل للمسارات لضمان سرعة الاستجابة ودقة الردود',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'inventory-system',
+    title: 'برنامج الجرد وإدارة المستودعات (مع تتبع أماكن المنتجات)',
+    categoryLabel: '350 د.أ مدى الحياة أو 50 د.أ شهرياً',
+    currency: 'JOD',
+    icon: 'package',
+    gradient: 'from-slate-700 to-cyan-800',
+    shortDesc:
+      'نظام جرد ومستودعات ذكي مزود بخاصية تتبع أماكن كل منتج داخل المستودع أو الرفوف بدقة لحظية، متاح بامتلاك مدى الحياة بسعر 350 دينار (وتجديد سنوي 50 دينار دعم فني واستضافة) أو باشتراك شهري 50 دينار.',
+    problemSolution:
+      'فقدان المنتجات داخل المستودعات وتضارب أرقام الجرد يكبد الشركات والمحلات خسائر يومية ويهدر وقت الموظفين. يوفر برنامج الجرد تتبعاً دقيقاً لموقع كل منتج (المستودع / الممر / الرف)، مع تنبيهات نقص المخزون وتقارير حركة البضاعة الفورية.',
+    pricingNote:
+      'خياران مرنان: امتلاك مدى الحياة بدفعة واحدة 350 دينار (ثم تجديد سنوي 50 دينار فقط شاملة الدعم الفني والاستضافة)، أو اشتراك شهري بقيمة 50 دينار شاملة الاستضافة والدعم الفني.',
+    features: [
+      'خاصية تتبع أماكن كل منتج بدقة (المستودع، القسم، الممر، والرف)',
+      'جرد فوري وسريع للمخزون مع دعم الباركود وحركة الإدخال والإخراج',
+      'تنبيهات تلقائية عند انخفاض كمية أي منتج عن الحد الأدنى',
+      'تقارير تفصيلية لحظية لقيمة المخزون وحركة الأصناف وتاريخ النقل',
+      'صلاحيات متعددة للموظفين وأمناء المستودعات مع سجل تدقيق كامل',
+      'واجهة عربية سهلة تعمل على الكمبيوتر والتابلت والهواتف الذكية',
+    ],
+    demos: [],
+    packages: [
+      {
+        id: 'inv-lifetime',
+        name: 'باقة الامتلاك مدى الحياة (مع تتبع الأماكن)',
+        subtitle:
+          'امتلاك كامل لبرنامج الجرد مدى الحياة بدفعة واحدة مع تجديد سنوي رمزي للدعم والاستضافة.',
+        price: 350,
+        currency: 'JOD',
+        billing: 'مدى الحياة (دفعة واحدة)',
+        renewalNote:
+          'التجديد السنوي: 50 دينار سنوياً فقط شاملة الدعم الفني والاستضافة',
+        annualPaymentLabel: '50 دينار / سنوياً (دعم فني واستضافة)',
+        commissionAmount: 25,
+        annualRenewalCommission: 12.5,
+        popular: true,
+        perks: [
+          'امتلاك كامل للبرنامج مدى الحياة بسعر 350 دينار دفعة واحدة',
+          'تتبع أماكن كل منتج داخل المستودع والأرفف والفروع بدقة',
+          'جرد شامل + تقارير حركة المخزون وتنبيهات النواقص الفورية',
+          'شامل الدعم الفني والاستضافة (تجديد سنوي 50 دينار فقط)',
+        ],
+      },
+      {
+        id: 'inv-monthly',
+        name: 'باقة الاشتراك الشهري (مع تتبع الأماكن)',
+        subtitle:
+          'اشتراك شهري مريح بدون دفعة تأسيس كبيرة شاملة الاستضافة والدعم الفني.',
+        price: 50,
+        currency: 'JOD',
+        billing: 'شهرياً (شامل الاستضافة والدعم الفني)',
+        annualPaymentLabel: '',
+        commissionAmount: 12.5,
+        commissionNote: '25% شهرياً طوال استمرار العميل',
+        annualRenewalCommission: 0,
+        popular: false,
+        perks: [
+          'اشتراك شهري مرن بقيمة 50 دينار فقط بدون دفعة أولى كبيرة',
+          'تتبع أماكن كل منتج داخل المستودع والأرفف والفروع بدقة',
+          'جرد شامل + تقارير حركة المخزون وتنبيهات النواقص الفورية',
+          'شامل الاستضافة السحابية والدعم الفني والتحديثات طوال الاشتراك',
         ],
       },
     ],
@@ -781,4 +962,5 @@ export const LEAD_PROJECT_OPTIONS = [
   'فيديوهات الذكاء الاصطناعي (AI Videos)',
   'الإعلان عبر جوجل (Google Ads)',
   'ربط الأتمتة عبر ماني شات (ManyChat)',
+  'برنامج الجرد وإدارة المستودعات (مع تتبع أماكن المنتجات)',
 ];

@@ -61,6 +61,7 @@ const ICON_OPTIONS: { label: string; value: ProjectIconKey }[] = [
   { label: 'إطلاق', value: 'rocket' },
   { label: 'مطاعم', value: 'utensils' },
   { label: 'تعليم', value: 'graduation-cap' },
+  { label: 'جرد ومستودعات', value: 'package' },
   { label: 'أعمال', value: 'briefcase' },
 ];
 
@@ -90,6 +91,7 @@ export function AdminConfigModal({
   const [newPkgName, setNewPkgName] = useState('الباقة الأساسية');
   const [newPrice, setNewPrice] = useState('150');
   const [newBilling, setNewBilling] = useState('دفعة واحدة');
+  const [newAnnualPaymentLabel, setNewAnnualPaymentLabel] = useState('');
   const [newCommission, setNewCommission] = useState('35');
   const [newAnnualCommission, setNewAnnualCommission] = useState('0');
   const [newFeaturesText, setNewFeaturesText] = useState('');
@@ -266,7 +268,7 @@ export function AdminConfigModal({
   const updatePackageText = (
     projectIndex: number,
     packageIndex: number,
-    field: 'name' | 'billing',
+    field: 'name' | 'billing' | 'annualPaymentLabel',
     value: string
   ) => {
     setDraft((prev) =>
@@ -297,6 +299,7 @@ export function AdminConfigModal({
               price: 100,
               currency: proj.currency,
               billing: 'دفعة واحدة',
+              annualPaymentLabel: '',
               commissionAmount: 25,
               annualRenewalCommission: 0,
               popular: false,
@@ -414,6 +417,7 @@ export function AdminConfigModal({
           name: newPkgName.trim() || 'الباقة الأساسية',
           price: priceNum,
           billing: newBilling.trim() || 'دفعة واحدة',
+          annualPaymentLabel: newAnnualPaymentLabel.trim(),
           commissionAmount: commNum,
           annualRenewalCommission: Math.max(0, annualCommNum),
           popular: true,
@@ -431,6 +435,7 @@ export function AdminConfigModal({
     setNewPkgName('الباقة الأساسية');
     setNewPrice('150');
     setNewBilling('دفعة واحدة');
+    setNewAnnualPaymentLabel('');
     setNewCommission('35');
     setNewAnnualCommission('0');
     setNewFeaturesText('');
@@ -808,6 +813,7 @@ export function AdminConfigModal({
                         <input
                           type="number"
                           min={0}
+                          step="any"
                           value={pkg.price}
                           onChange={(e) =>
                             updatePackageField(
@@ -829,6 +835,7 @@ export function AdminConfigModal({
                         <input
                           type="number"
                           min={0}
+                          step="any"
                           value={pkg.commissionAmount}
                           onChange={(e) =>
                             updatePackageField(
@@ -848,6 +855,7 @@ export function AdminConfigModal({
                         <input
                           type="number"
                           min={0}
+                          step="any"
                           value={pkg.annualRenewalCommission ?? 0}
                           onChange={(e) =>
                             updatePackageField(
@@ -871,6 +879,25 @@ export function AdminConfigModal({
                             <Trash2 className="w-4 h-4" />
                           </button>
                         )}
+                      </div>
+                      <div className="sm:col-span-12 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+                        <label className="block text-[11px] font-bold text-amber-700 dark:text-amber-400 mb-1">
+                          الدفعة / الاشتراك السنوي (تظهر للمسوّق — اتركها فارغة إذا لا يوجد)
+                        </label>
+                        <input
+                          type="text"
+                          value={pkg.annualPaymentLabel ?? ''}
+                          onChange={(e) =>
+                            updatePackageText(
+                              pIdx,
+                              pkgIdx,
+                              'annualPaymentLabel',
+                              e.target.value
+                            )
+                          }
+                          placeholder="مثال: 45 دينار / سنوياً (استضافة ودومين ودعم) — أو اتركه فارغاً"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-amber-300/70 dark:border-amber-700/60 text-xs font-semibold outline-none focus:border-amber-500"
+                        />
                       </div>
                     </div>
                   );
@@ -1009,7 +1036,7 @@ export function AdminConfigModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     طبيعة الدفع
@@ -1020,6 +1047,18 @@ export function AdminConfigModal({
                     onChange={(e) => setNewBilling(e.target.value)}
                     placeholder="دفعة واحدة / شهرياً / سنوياً"
                     className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 text-xs font-semibold outline-none focus:border-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-amber-700 dark:text-amber-400 mb-1">
+                    الدفعة السنوية (اختياري)
+                  </label>
+                  <input
+                    type="text"
+                    value={newAnnualPaymentLabel}
+                    onChange={(e) => setNewAnnualPaymentLabel(e.target.value)}
+                    placeholder="مثال: 45 دينار / سنوياً (أو فارغ)"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-amber-300/70 dark:border-amber-700/60 text-xs font-semibold outline-none focus:border-amber-500"
                   />
                 </div>
                 <div>

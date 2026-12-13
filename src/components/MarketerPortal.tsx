@@ -14,6 +14,7 @@ import {
   Lock,
   Mail,
   Calendar,
+  RefreshCw,
 } from 'lucide-react';
 import {
   Lead,
@@ -348,6 +349,9 @@ export function MarketerPortal({
                     <th className="py-3.5 px-4 whitespace-nowrap">
                       سعر البيع للزبون
                     </th>
+                    <th className="py-3.5 px-4 whitespace-nowrap text-amber-700 dark:text-amber-400">
+                      الدفعة / الاشتراك السنوي
+                    </th>
                     <th className="py-3.5 px-4 whitespace-nowrap text-slate-700 dark:text-slate-200">
                       سعر المسوّق
                     </th>
@@ -374,6 +378,10 @@ export function MarketerPortal({
                       const cycleLabel = pkg.billingCycle
                         ? BILLING_CYCLE_SHORT_LABELS[pkg.billingCycle]
                         : null;
+                      const annualLabel = (pkg.annualPaymentLabel ?? '').trim();
+                      const isMonthlyBilling =
+                        pkg.billingCycle === 'monthly' ||
+                        pkg.billing.includes('شهري');
 
                       return (
                         <tr
@@ -395,9 +403,33 @@ export function MarketerPortal({
                             <div>
                               {pkg.price.toLocaleString()} {unit}
                             </div>
-                            {pkg.renewalNote && pkg.billingCycle === 'annual' && (
-                              <div className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
-                                تجديد 50 د.أ/سنة
+                            {typeof pkg.priceUsd === 'number' && (
+                              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                                ({pkg.priceUsd.toLocaleString()} دولار)
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4 min-w-[175px]">
+                            {annualLabel ? (
+                              <div className="space-y-0.5">
+                                <div className="inline-flex items-center gap-1 text-xs font-extrabold text-amber-700 dark:text-amber-400">
+                                  <RefreshCw className="w-3 h-3 shrink-0" />
+                                  <span>يوجد اشتراك سنوي</span>
+                                </div>
+                                <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 leading-snug tabular-nums">
+                                  {annualLabel}
+                                </div>
+                              </div>
+                            ) : (
+                              <div>
+                                <div className="text-xs font-bold text-slate-400 dark:text-slate-500">
+                                  لا يوجد
+                                </div>
+                                {isMonthlyBilling && (
+                                  <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-0.5">
+                                    اشتراك شهري
+                                  </div>
+                                )}
                               </div>
                             )}
                           </td>
@@ -418,12 +450,12 @@ export function MarketerPortal({
                           <td className="py-3.5 px-4 font-black text-emerald-600 dark:text-emerald-400 tabular-nums whitespace-nowrap">
                             <div>
                               {profit.toLocaleString()} {unit}
-                              {pkg.commissionNote ? (
-                                <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 mr-1">
-                                  ({pkg.commissionNote})
-                                </span>
-                              ) : null}
                             </div>
+                            {pkg.commissionNote ? (
+                              <div className="text-[11px] font-bold text-amber-600 dark:text-amber-400 mt-0.5">
+                                {pkg.commissionNote}
+                              </div>
+                            ) : null}
                             {pkg.annualRenewalCommission &&
                             pkg.annualRenewalCommission > 0 ? (
                               <div className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">
@@ -497,8 +529,8 @@ export function MarketerPortal({
                         <span className="truncate">{project.title}</span>
                         <span className="text-emerald-400 tabular-nums whitespace-nowrap shrink-0">
                           {count} مبيعات ({profitPerSale} {unitShort}
-                          {mainPkg?.commissionNote
-                            ? ` · ${mainPkg.commissionNote}`
+                          {isEcomWithCycles && ecomBillingCycle === 'monthly'
+                            ? '/شهرياً'
                             : '/بيعة'}
                           )
                         </span>
@@ -567,7 +599,7 @@ export function MarketerPortal({
                           <p className="text-[10px] text-slate-300 leading-snug">
                             {ecomBillingCycle === 'annual'
                               ? 'التجديد السنوي للباقات السنوية: 50 د.أ · عمولة تجديد +10 د.أ/سنة'
-                              : 'الاشتراك الشهري شامل الاستضافة والدعم · عمولتك الفورية = أول شهر كامل'}
+                              : 'الاشتراك الشهري شامل الاستضافة والدعم · عمولتك 25% شهرياً طوال استمرار العميل'}
                           </p>
                         </div>
                       )}

@@ -12,7 +12,7 @@ import {
   MessageCircle,
   Sparkles,
 } from 'lucide-react';
-import { BillingCycle, ModalTab, Project } from '../types';
+import { BillingCycle, CurrencyCode, ModalTab, Project } from '../types';
 import {
   BILLING_CYCLE_LABELS,
   buildPackageWhatsAppUrl,
@@ -27,6 +27,7 @@ interface ProjectModalProps {
   project: Project | null;
   activeTab: ModalTab;
   preferredBillingCycle?: BillingCycle;
+  preferredCurrency?: CurrencyCode;
   onBillingCycleChange?: (cycle: BillingCycle) => void;
   onTabChange: (tab: ModalTab) => void;
   onClose: () => void;
@@ -37,15 +38,18 @@ export function ProjectModal({
   project,
   activeTab,
   preferredBillingCycle,
+  preferredCurrency,
   onBillingCycleChange,
   onTabChange,
   onClose,
   onCopyUrl,
 }: ProjectModalProps) {
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('lifetime');
+  const [displayCurrency, setDisplayCurrency] = useState<CurrencyCode>('JOD');
 
   useEffect(() => {
     if (!project) return;
+    setDisplayCurrency(preferredCurrency ?? project.currency ?? 'JOD');
     const hasLifetime = project.packages.some(
       (pkg) => pkg.billingCycle === 'lifetime'
     );
@@ -66,7 +70,7 @@ export function ProjectModal({
         );
       }
     }
-  }, [project?.id, preferredBillingCycle]);
+  }, [project?.id, preferredBillingCycle, preferredCurrency]);
 
   useEffect(() => {
     if (!project) return;
@@ -92,11 +96,19 @@ export function ProjectModal({
         (pkg) => !pkg.billingCycle || pkg.billingCycle === selectedCycle
       )
     : project.packages;
+  const hasDualCurrency = visiblePackages.some(
+    (pkg) => typeof pkg.priceUsd === 'number'
+  );
 
   const getCycleButtonLabel = (cycle: BillingCycle): string => {
     if (!hasLifetimeCycle) {
       if (cycle === 'annual') return 'الأسعار السنوية';
       if (cycle === 'monthly') return 'الأسعار الشهرية';
+    }
+    if (project.id === 'lms') {
+      if (cycle === 'monthly') return 'شهري';
+      if (cycle === 'annual') return 'سنوي';
+      if (cycle === 'lifetime') return 'مدى الحياة';
     }
     return BILLING_CYCLE_LABELS[cycle];
   };
@@ -315,36 +327,73 @@ export function ProjectModal({
                 </div>
               )}
 
-              {hasBillingCycles && (
-                <div className="flex justify-center">
-                  <div
-                    role="tablist"
-                    aria-label="خطة الاشتراك"
-                    className="inline-flex flex-wrap items-center justify-center gap-1 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700"
-                  >
-                    {availableCycles.map((cycle) => {
-                      const isActive = selectedCycle === cycle;
-                      return (
-                        <button
-                          key={cycle}
-                          type="button"
-                          role="tab"
-                          aria-selected={isActive}
-                          onClick={() => {
-                            setSelectedCycle(cycle);
-                            onBillingCycleChange?.(cycle);
-                          }}
-                          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap ${
-                            isActive
-                              ? 'bg-slate-900 dark:bg-indigo-600 text-white shadow-sm'
-                              : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                          }`}
-                        >
-                          {getCycleButtonLabel(cycle)}
-                        </button>
-                      );
-                    })}
-                  </div>
+              {(hasBillingCycles || hasDualCurrency) && (
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  {hasBillingCycles && (
+                    <div
+                      role="tablist"
+                      aria-label="خطة الاشتراك"
+                      className="inline-flex flex-wrap items-center justify-center gap-1 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700"
+                    >
+                      {availableCycles.map((cycle) => {
+                        const isActive = selectedCycle === cycle;
+                        return (
+                          <button
+                            key={cycle}
+                            type="button"
+                            role="tab"
+                            aria-selected={isActive}
+                            onClick={() => {
+                              setSelectedCycle(cycle);
+                              onBillingCycleChange?.(cycle);
+                            }}
+                            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all whitespace-nowrap ${
+                              isActive
+                                ? 'bg-slate-900 dark:bg-indigo-600 text-white shadow-sm'
+                                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                            }`}
+                          >
+                            {getCycleButtonLabel(cycle)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {hasDualCurrency && (
+                    <div
+                      role="tablist"
+                      aria-label="تبديل العملة"
+                      className="inline-flex items-center gap-1 p-1.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={displayCurrency === 'JOD'}
+                        onClick={() => setDisplayCurrency('JOD')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                          displayCurrency === 'JOD'
+                            ? 'bg-emerald-600 text-white shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        دينار أردني (د.أ)
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={displayCurrency === 'USD'}
+                        onClick={() => setDisplayCurrency('USD')}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all whitespace-nowrap ${
+                          displayCurrency === 'USD'
+                            ? 'bg-emerald-600 text-white shadow-sm'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                        }`}
+                      >
+                        دولار ($)
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -358,12 +407,25 @@ export function ProjectModal({
                 }`}
               >
                 {visiblePackages.map((pkg) => {
-                  const currency = pkg.currency ?? project.currency;
+                  const useUsd =
+                    displayCurrency === 'USD' &&
+                    typeof pkg.priceUsd === 'number';
+                  const activeCurrency: CurrencyCode = useUsd
+                    ? 'USD'
+                    : pkg.currency ?? project.currency ?? 'JOD';
+                  const activePrice = useUsd
+                    ? (pkg.priceUsd as number)
+                    : pkg.price;
                   const currencyText = getCurrencyLabel(
-                    currency,
-                    currency !== 'USD'
+                    activeCurrency,
+                    activeCurrency !== 'USD'
                   );
-                  const isLifetime = pkg.billingCycle === 'lifetime';
+                  const isLifetime =
+                    pkg.billingCycle === 'lifetime' ||
+                    pkg.billing.startsWith('مدى الحياة');
+                  const activeRenewalNote = useUsd
+                    ? pkg.renewalNoteUsd ?? pkg.renewalNote
+                    : pkg.renewalNote;
                   const waBilling = pkg.billingCycle
                     ? BILLING_CYCLE_LABELS[pkg.billingCycle]
                     : pkg.billing;
@@ -407,7 +469,7 @@ export function ProjectModal({
                           </p>
                         )}
 
-                        <div className="mt-2 mb-4 flex flex-wrap items-baseline gap-1.5 tabular-nums">
+                        <div className="mt-2 mb-1.5 flex flex-wrap items-baseline gap-1.5 tabular-nums">
                           <span
                             className={`text-3xl font-black ${
                               pkg.popular
@@ -415,7 +477,7 @@ export function ProjectModal({
                                 : 'text-indigo-600 dark:text-indigo-400'
                             }`}
                           >
-                            {pkg.price.toLocaleString()}
+                            {activePrice.toLocaleString()}
                           </span>
                           <span
                             className={`text-sm font-extrabold ${
@@ -437,7 +499,23 @@ export function ProjectModal({
                           </span>
                         </div>
 
-                        {pkg.renewalNote && (
+                        {typeof pkg.priceUsd === 'number' && (
+                          <p
+                            className={`text-[11px] font-bold mb-4 tabular-nums ${
+                              pkg.popular
+                                ? 'text-slate-300'
+                                : 'text-slate-500 dark:text-slate-400'
+                            }`}
+                          >
+                            {useUsd
+                              ? `ما يعادل ${pkg.price.toLocaleString()} دينار أردني`
+                              : `ما يعادل ${pkg.priceUsd.toLocaleString()} دولار`}
+                          </p>
+                        )}
+
+                        {!pkg.priceUsd && <div className="mb-3" />}
+
+                        {activeRenewalNote && (
                           <div
                             className={`mb-5 p-3 rounded-xl text-xs leading-relaxed font-semibold border ${
                               pkg.popular
@@ -445,7 +523,7 @@ export function ProjectModal({
                                 : 'bg-indigo-50/70 dark:bg-indigo-950/30 border-indigo-200/80 dark:border-indigo-800/50 text-indigo-900 dark:text-indigo-200'
                             }`}
                           >
-                            {pkg.renewalNote}
+                            {activeRenewalNote}
                           </div>
                         )}
 
@@ -476,8 +554,8 @@ export function ProjectModal({
                         href={buildPackageWhatsAppUrl(
                           project.title,
                           pkg.name,
-                          pkg.price,
-                          currency,
+                          activePrice,
+                          activeCurrency,
                           waBilling
                         )}
                         target="_blank"

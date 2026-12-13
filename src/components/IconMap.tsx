@@ -11,6 +11,7 @@ import {
   Palette,
   Code2,
   Briefcase,
+  Package,
   Shirt,
   Dumbbell,
   QrCode,
@@ -51,6 +52,8 @@ export function ProjectIcon({
       return <Palette className={className} />;
     case 'code':
       return <Code2 className={className} />;
+    case 'package':
+      return <Package className={className} />;
     case 'briefcase':
     default:
       return <Briefcase className={className} />;

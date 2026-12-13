@@ -17,6 +17,7 @@ import {
 import { Layers } from 'lucide-react';
 import {
   BillingCycle,
+  CurrencyCode,
   FilterCategory,
   Lead,
   LeadStatus,
@@ -62,7 +63,7 @@ import { UpcomingReminderBanner } from './components/UpcomingReminderBanner';
 
 const STORAGE_KEYS = {
   THEME: 'alhiba_theme',
-  CATALOG_CACHE: 'sales_alhiba_catalog_v4',
+  CATALOG_CACHE: 'sales_alhiba_catalog_v12',
   LEADS_FALLBACK: 'sales_alhiba_leads_fallback_v1',
   REMINDERS_FALLBACK: 'sales_alhiba_reminders_fallback_v1',
   SOUND_ENABLED: 'sales_alhiba_reminder_sound_v1',
@@ -97,24 +98,70 @@ function upgradeLegacyCatalog(loaded: Project[]): Project[] {
 
   const latestLms = INITIAL_PROJECTS.find((p) => p.id === 'lms');
   const latestEcom = INITIAL_PROJECTS.find((p) => p.id === 'ecommerce');
+  const latestInventory = INITIAL_PROJECTS.find(
+    (p) => p.id === 'inventory-system'
+  );
 
-  return withV2.map((proj) => {
+  const upgraded = withV2.map((proj) => {
     if (
       latestLms &&
       proj.id === 'lms' &&
-      proj.packages.some((pkg) => LEGACY_LMS_PKG_IDS.has(pkg.id))
+      (proj.currency === 'USD' ||
+        proj.packages.some(
+          (pkg) =>
+            LEGACY_LMS_PKG_IDS.has(pkg.id) ||
+            (pkg.id === 'lms-starter-monthly' && pkg.price === 14) ||
+            (pkg.id === 'lms-starter-annual' &&
+              (pkg.price === 141 || pkg.price === 45)) ||
+            (pkg.id === 'lms-starter-lifetime' && pkg.price === 499) ||
+            (pkg.id === 'lms-pro-lifetime' && pkg.price === 749) ||
+            (pkg.id === 'lms-whitelabel-lifetime' && pkg.price === 1749)
+        ))
     ) {
       return latestLms;
     }
-    if (
-      latestEcom &&
-      proj.id === 'ecommerce' &&
-      proj.packages.some((pkg) => LEGACY_ECOM_PKG_IDS.has(pkg.id))
-    ) {
-      return latestEcom;
+    if (latestEcom && proj.id === 'ecommerce') {
+      const hasLegacyIds = proj.packages.some((pkg) =>
+        LEGACY_ECOM_PKG_IDS.has(pkg.id)
+      );
+      const hasOldEcomPricing = proj.packages.some(
+        (pkg) =>
+          (pkg.id === 'ecom-basic-monthly' && pkg.commissionAmount === 25) ||
+          (pkg.id === 'ecom-pro-monthly' && pkg.commissionAmount === 35) ||
+          (pkg.id === 'ecom-ai-monthly' && pkg.commissionAmount === 55) ||
+          (pkg.id === 'ecom-ai-annual' && pkg.price === 435) ||
+          pkg.commissionNote === '25% أول شهر' ||
+          pkg.commissionNote === 'أول شهر'
+      );
+      if (hasLegacyIds || hasOldEcomPricing) {
+        return latestEcom;
+      }
     }
     return proj;
   });
+
+  const withInventory =
+    latestInventory && !upgraded.some((proj) => proj.id === 'inventory-system')
+      ? [...upgraded, latestInventory]
+      : upgraded;
+
+  const defaultAnnualByPkgId = new Map<string, string>();
+  INITIAL_PROJECTS.forEach((p) => {
+    p.packages.forEach((pkg) => {
+      defaultAnnualByPkgId.set(pkg.id, pkg.annualPaymentLabel ?? '');
+    });
+  });
+
+  return withInventory.map((proj) => ({
+    ...proj,
+    packages: proj.packages.map((pkg) => {
+      if (pkg.annualPaymentLabel !== undefined) return pkg;
+      const fallbackAnnual = defaultAnnualByPkgId.get(pkg.id);
+      return fallbackAnnual !== undefined
+        ? { ...pkg, annualPaymentLabel: fallbackAnnual }
+        : pkg;
+    }),
+  }));
 }
 
 function loadCachedCatalog(): Project[] {
@@ -142,6 +189,7 @@ function sanitizeProjectsPayload(projects: Project[]): Project[] {
       ...pkg,
       name: pkg.name.trim(),
       billing: pkg.billing.trim(),
+      annualPaymentLabel: (pkg.annualPaymentLabel ?? '').trim(),
       price: Math.max(0, Number(pkg.price) || 0),
       commissionAmount: Math.max(0, Number(pkg.commissionAmount) || 0),
       annualRenewalCommission: Math.max(
@@ -203,6 +251,12 @@ export default function App() {
   const [ecomBillingCycle, setEcomBillingCycle] = useState<'annual' | 'monthly'>(
     'annual'
   );
+  const [modalPreferredCycle, setModalPreferredCycle] = useState<
+    BillingCycle | undefined
+  >(undefined);
+  const [modalPreferredCurrency, setModalPreferredCurrency] = useState<
+    CurrencyCode | undefined
+  >(undefined);
   const [activeProjectId, setActiveProjectId] = useState<ProjectId | null>(null);
   const [modalTab, setModalTab] = useState<ModalTab>('overview');
   const [ownerAuthModalOpen, setOwnerAuthModalOpen] = useState(false);
@@ -654,7 +708,8 @@ export default function App() {
   const handleOpenProjectModal = (
     projectId: ProjectId,
     defaultTab: ModalTab = 'overview',
-    preferredCycle?: BillingCycle
+    preferredCycle?: BillingCycle,
+    preferredCurrency?: CurrencyCode
   ) => {
     if (
       projectId === 'ecommerce' &&
@@ -662,6 +717,8 @@ export default function App() {
     ) {
       setEcomBillingCycle(preferredCycle);
     }
+    setModalPreferredCycle(preferredCycle);
+    setModalPreferredCurrency(preferredCurrency);
     setActiveProjectId(projectId);
     setModalTab(defaultTab);
   };
@@ -1099,8 +1156,11 @@ export default function App() {
         project={activeProject}
         activeTab={modalTab}
         preferredBillingCycle={
-          activeProject?.id === 'ecommerce' ? ecomBillingCycle : undefined
+          activeProject?.id === 'ecommerce'
+            ? ecomBillingCycle
+            : modalPreferredCycle
         }
+        preferredCurrency={modalPreferredCurrency}
         onBillingCycleChange={(cycle) => {
           if (
             activeProject?.id === 'ecommerce' &&

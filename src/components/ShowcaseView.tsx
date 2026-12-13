@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ArrowLeft,
   Play,
@@ -6,9 +7,11 @@ import {
   Briefcase,
   Globe,
   ExternalLink,
+  RefreshCw,
 } from 'lucide-react';
 import {
   BillingCycle,
+  CurrencyCode,
   FilterCategory,
   ModalTab,
   Project,
@@ -18,6 +21,7 @@ import {
   buildGeneralWhatsAppUrl,
   getCurrencyLabel,
   getCurrencyShort,
+  getProjectAnnualSummary,
   OFFICIAL_SITE_URL,
 } from '../data/projects';
 import { DemoIcon, ProjectIcon } from './IconMap';
@@ -31,7 +35,8 @@ interface ShowcaseViewProps {
   onOpenProjectModal: (
     projectId: ProjectId,
     defaultTab?: ModalTab,
-    preferredCycle?: BillingCycle
+    preferredCycle?: BillingCycle,
+    preferredCurrency?: CurrencyCode
   ) => void;
   onPortalClick: () => void;
 }
@@ -66,6 +71,9 @@ export function ShowcaseView({
   onOpenProjectModal,
   onPortalClick,
 }: ShowcaseViewProps) {
+  const [lmsCycle, setLmsCycle] = useState<BillingCycle>('monthly');
+  const [lmsCurrency, setLmsCurrency] = useState<CurrencyCode>('JOD');
+
   const filteredProjects =
     currentFilter === 'all'
       ? projects
@@ -158,9 +166,19 @@ export function ShowcaseView({
                 project.packages.some((p) => p.billingCycle === 'annual') &&
                 project.packages.some((p) => p.billingCycle === 'monthly');
 
+              const hasLmsThreeCycles =
+                project.id === 'lms' &&
+                project.packages.some((p) => p.billingCycle === 'monthly') &&
+                project.packages.some((p) => p.billingCycle === 'annual') &&
+                project.packages.some((p) => p.billingCycle === 'lifetime');
+
               const activePackages = hasAnnualAndMonthly
                 ? project.packages.filter(
                     (pkg) => pkg.billingCycle === ecomBillingCycle
+                  )
+                : hasLmsThreeCycles
+                ? project.packages.filter(
+                    (pkg) => pkg.billingCycle === lmsCycle
                   )
                 : project.packages;
 
@@ -170,16 +188,28 @@ export function ShowcaseView({
                       pkg.price < min.price ? pkg : min
                     )
                   : null;
-              const startingPrice = cheapestPkg ? cheapestPkg.price : 0;
+              const useLmsUsd =
+                hasLmsThreeCycles &&
+                lmsCurrency === 'USD' &&
+                typeof cheapestPkg?.priceUsd === 'number';
+              const startingPrice = cheapestPkg
+                ? useLmsUsd
+                  ? (cheapestPkg.priceUsd as number)
+                  : cheapestPkg.price
+                : 0;
               const startingCurrency = getCurrencyLabel(
-                cheapestPkg?.currency ?? project.currency
+                useLmsUsd ? 'USD' : cheapestPkg?.currency ?? project.currency
               );
               const startingCurrencyShort = getCurrencyShort(
-                cheapestPkg?.currency ?? project.currency
+                useLmsUsd ? 'USD' : cheapestPkg?.currency ?? project.currency
               );
               const billingSample = (cheapestPkg?.billing ?? '')
                 .split('(')[0]
                 .trim();
+              const annualSummary = getProjectAnnualSummary(
+                project,
+                activePackages
+              );
 
               return (
                 <article
@@ -295,6 +325,112 @@ export function ShowcaseView({
                         </div>
                       )}
 
+                      {/* Interactive 3-Cycle + JOD/USD Switcher directly on Ta'allamo LMS Card */}
+                      {hasLmsThreeCycles && (
+                        <div className="mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
+                          <div className="flex items-center justify-between gap-1.5">
+                            <div
+                              role="tablist"
+                              aria-label="مدة اشتراك تَعلُّمو"
+                              className="flex-1 grid grid-cols-3 gap-1 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
+                            >
+                              {(
+                                [
+                                  { key: 'monthly', label: 'شهري' },
+                                  { key: 'annual', label: 'سنوي' },
+                                  { key: 'lifetime', label: 'مدى الحياة' },
+                                ] as const
+                              ).map((tab) => (
+                                <button
+                                  key={tab.key}
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={lmsCycle === tab.key}
+                                  onClick={() => setLmsCycle(tab.key)}
+                                  className={`py-1.5 px-1.5 rounded-lg text-[11px] font-extrabold transition-colors whitespace-nowrap ${
+                                    lmsCycle === tab.key
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                                  }`}
+                                >
+                                  {tab.label}
+                                </button>
+                              ))}
+                            </div>
+
+                            <div
+                              role="tablist"
+                              aria-label="عملة تَعلُّمو"
+                              className="inline-flex items-center p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shrink-0"
+                            >
+                              <button
+                                type="button"
+                                role="tab"
+                                aria-selected={lmsCurrency === 'JOD'}
+                                onClick={() => setLmsCurrency('JOD')}
+                                className={`py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition-colors ${
+                                  lmsCurrency === 'JOD'
+                                    ? 'bg-slate-900 dark:bg-indigo-600 text-white'
+                                    : 'text-slate-500 dark:text-slate-400'
+                                }`}
+                              >
+                                د.أ
+                              </button>
+                              <button
+                                type="button"
+                                role="tab"
+                                aria-selected={lmsCurrency === 'USD'}
+                                onClick={() => setLmsCurrency('USD')}
+                                className={`py-1.5 px-2 rounded-lg text-[11px] font-extrabold transition-colors ${
+                                  lmsCurrency === 'USD'
+                                    ? 'bg-slate-900 dark:bg-indigo-600 text-white'
+                                    : 'text-slate-500 dark:text-slate-400'
+                                }`}
+                              >
+                                $
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            {activePackages.map((pkg) => {
+                              const displayedPrice =
+                                lmsCurrency === 'USD' &&
+                                typeof pkg.priceUsd === 'number'
+                                  ? pkg.priceUsd
+                                  : pkg.price;
+                              const unitText =
+                                lmsCurrency === 'USD' ? 'دولار' : 'د.أ';
+                              return (
+                                <div
+                                  key={pkg.id}
+                                  className="flex items-center justify-between gap-2 text-xs"
+                                >
+                                  <span className="font-bold text-slate-700 dark:text-slate-200 truncate">
+                                    {pkg.name}
+                                    {pkg.popular && (
+                                      <span className="mr-1.5 text-[10px] font-extrabold text-amber-600 dark:text-amber-400">
+                                        (الأكثر طلباً)
+                                      </span>
+                                    )}
+                                  </span>
+                                  <span className="font-black text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap shrink-0">
+                                    {displayedPrice.toLocaleString()} {unitText}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {lmsCycle === 'lifetime' && (
+                            <p className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/50 rounded-lg px-2.5 py-1.5 leading-snug">
+                              دفعة واحدة + تجديد سنوي للاستضافة والدعم (35 / 45
+                              / 75 دينار سنوياً حسب الباقة)
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                       {/* Real Clickable Live Demos List */}
                       {project.demos.length > 0 && (
                         <div className="mb-6">
@@ -325,7 +461,36 @@ export function ShowcaseView({
                     </div>
 
                     {/* Card Footer */}
-                    <div className="pt-5 border-t border-slate-100 dark:border-slate-800">
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                      {/* Annual Payment / Subscription Indicator */}
+                      <div
+                        className={`mb-3.5 px-3 py-2 rounded-xl border text-xs flex items-start justify-between gap-2 ${
+                          annualSummary.hasAnnual
+                            ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-800/50'
+                            : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/70'
+                        }`}
+                      >
+                        <span
+                          className={`inline-flex items-center gap-1.5 font-extrabold whitespace-nowrap shrink-0 ${
+                            annualSummary.hasAnnual
+                              ? 'text-amber-800 dark:text-amber-300'
+                              : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          <RefreshCw className="w-3.5 h-3.5 shrink-0" />
+                          <span>الدفعة السنوية:</span>
+                        </span>
+                        <span
+                          className={`font-bold text-left leading-snug tabular-nums ${
+                            annualSummary.hasAnnual
+                              ? 'text-amber-900 dark:text-amber-200'
+                              : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          {annualSummary.label}
+                        </span>
+                      </div>
+
                       <div className="flex items-baseline justify-between mb-4">
                         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                           السعر يبدأ من
@@ -347,8 +512,15 @@ export function ShowcaseView({
                           onClick={() =>
                             onOpenProjectModal(
                               project.id,
-                              hasAnnualAndMonthly ? 'pricing' : 'overview',
-                              hasAnnualAndMonthly ? ecomBillingCycle : undefined
+                              hasAnnualAndMonthly || hasLmsThreeCycles
+                                ? 'pricing'
+                                : 'overview',
+                              hasAnnualAndMonthly
+                                ? ecomBillingCycle
+                                : hasLmsThreeCycles
+                                ? lmsCycle
+                                : undefined,
+                              hasLmsThreeCycles ? lmsCurrency : undefined
                             )
                           }
                           className={`${
